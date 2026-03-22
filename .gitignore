@@ -17,12 +17,15 @@ coverage
 
 # Turbo
 .turbo
+.tmp-*
 
 # Vercel
 .vercel
 
 # Build Outputs
 .next/
+.output/
+.tanstack/
 out/
 build
 dist
@@ -36,3 +39,5 @@ yarn-error.log*
 # Misc
 .DS_Store
 *.pem
+apps/server/data/*.sqlite
+apps/server/data/*.sqlite-*

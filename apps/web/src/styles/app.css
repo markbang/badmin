@@ -1,0 +1,83 @@
+.ambient-grid {
+  position: relative;
+}
+
+.ambient-grid::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(hsl(var(--foreground) / 0.02) 1px, transparent 1px),
+    linear-gradient(90deg, hsl(var(--foreground) / 0.02) 1px, transparent 1px);
+  background-size: 28px 28px;
+  mask-image: radial-gradient(circle at center, black 45%, transparent 82%);
+}
+
+.glass-panel {
+  backdrop-filter: blur(24px);
+}
+
+.admin-shell {
+  position: relative;
+  isolation: isolate;
+}
+
+.admin-shell::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at left top, hsl(var(--primary) / 0.12), transparent 26%),
+    radial-gradient(circle at right 14%, hsl(var(--accent) / 0.18), transparent 22%);
+}
+
+.nav-rail {
+  position: relative;
+}
+
+.content-stage {
+  position: relative;
+  overflow: hidden;
+}
+
+.content-stage::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 220px;
+  pointer-events: none;
+  background: radial-gradient(circle at top right, hsl(var(--primary) / 0.12), transparent 48%);
+}
+
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: 1rem;
+  z-index: 80;
+  transform: translateY(-180%);
+  padding: 0.75rem 1rem;
+  border-radius: 999px;
+  background: hsl(var(--foreground));
+  color: hsl(var(--background));
+  text-decoration: none;
+  transition: transform 160ms ease;
+}
+
+.skip-link:focus-visible {
+  transform: translateY(0);
+}
+
+.surface-mesh {
+  background:
+    radial-gradient(circle at top right, hsl(var(--primary) / 0.12), transparent 30%),
+    linear-gradient(180deg, hsl(var(--card) / 0.92), hsl(var(--card) / 0.76));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skip-link {
+    transition: none;
+  }
+}

@@ -1,159 +1,175 @@
-# Turborepo starter
+# badmin
 
-This Turborepo starter is maintained by the Turborepo core team.
+`badmin` 是一个可直接开箱的前后端分离后台模板，目标不是演示概念，而是提供一套能继续演进的管理后台基座。
 
-## Using this example
+- 前端：TanStack Start、shadcn/ui、UnoCSS
+- 后端：Hono、Drizzle ORM、SQLite、Zod
+- 基础能力：登录鉴权、Session Cookie、RBAC、用户管理、角色管理、多主题切换、中英文 i18n
+- 测试：Vitest
 
-Run the following command:
+## 特性
 
-```sh
-npx create-turbo@latest
+- 标准后台布局：桌面端固定侧边栏、移动端抽屉导航、顶部 Header 与 Breadcrumb
+- 鉴权链路完整：登录、登出、会话读取、改密码、会话失效、权限校验全部打通
+- RBAC 开箱可用：权限点、角色、用户关系可直接扩展
+- 用户生命周期默认可用：重置密码、强制下线、启停账号、批量操作、删除用户
+- 管理列表能力完整：搜索、筛选、分页、行级动作、批量动作都已接入
+- SQLite 默认集成：本地开发成本低，适合作为模板起点
+- 多主题支持：`light`、`dark`、`system` 加品牌色盘切换
+- 中英文默认可用：前端界面内置 `zh-CN` / `en-US`，设置页可直接切换语言
+- API 错误支持本地化：前端请求自动携带 `X-Locale`，服务端按语言返回错误消息
+- Monorepo 结构清晰：`apps/web`、`apps/server`、`packages/*` 分层明确
+
+## 技术栈
+
+### Frontend
+
+- TanStack Start
+- React 19
+- shadcn/ui
+- UnoCSS
+- Lucide Icons
+
+### Backend
+
+- Hono
+- Drizzle ORM
+- better-sqlite3
+- Zod
+
+### Tooling
+
+- Bun Workspaces
+- Turbo
+- TypeScript
+- ESLint
+- Prettier
+- Vitest
+
+## 项目结构
+
+```text
+.
+├── apps
+│   ├── server   # Hono API、Drizzle、SQLite、seed
+│   └── web      # TanStack Start 管理后台
+├── packages
+│   ├── contracts # 前后端共享的 Zod schema / 类型契约
+│   └── ui        # shadcn/ui 组件与全局样式
+└── .github
+    └── workflows # CI / Release
 ```
 
-## What's inside?
+## 快速开始
 
-This Turborepo includes the following packages/apps:
+### 1. 安装依赖
 
-### Apps and Packages
-
-- `docs`: a [Next.js](https://nextjs.org/) app
-- `web`: another [Next.js](https://nextjs.org/) app
-- `@repo/ui`: a stub React component library shared by both `web` and `docs` applications
-- `@repo/eslint-config`: `eslint` configurations (includes `eslint-config-next` and `eslint-config-prettier`)
-- `@repo/typescript-config`: `tsconfig.json`s used throughout the monorepo
-
-Each package/app is 100% [TypeScript](https://www.typescriptlang.org/).
-
-### Utilities
-
-This Turborepo has some additional tools already setup for you:
-
-- [TypeScript](https://www.typescriptlang.org/) for static type checking
-- [ESLint](https://eslint.org/) for code linting
-- [Prettier](https://prettier.io) for code formatting
-
-### Build
-
-To build all apps and packages, run the following command:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
-
-```sh
-cd my-turborepo
-turbo build
+```bash
+bun install
 ```
 
-Without global `turbo`, use your package manager:
+### 2. 初始化环境变量
 
-```sh
-cd my-turborepo
-npx turbo build
-yarn dlx turbo build
-pnpm exec turbo build
+```bash
+cp apps/server/.env.example apps/server/.env
+cp apps/web/.env.example apps/web/.env
 ```
 
-You can build a specific package by using a [filter](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters):
+### 3. 初始化数据库
 
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
-
-```sh
-turbo build --filter=docs
+```bash
+bun run db:migrate
+bun run db:seed
 ```
 
-Without global `turbo`:
+### 4. 启动开发环境
 
-```sh
-npx turbo build --filter=docs
-yarn exec turbo build --filter=docs
-pnpm exec turbo build --filter=docs
+```bash
+bun run dev
 ```
 
-### Develop
+启动后：
 
-To develop all apps and packages, run the following command:
+- 前端默认地址：`http://localhost:3000`
+- 后端默认地址：`http://localhost:4000`
 
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
+## 默认管理员账号
 
-```sh
-cd my-turborepo
-turbo dev
+- 邮箱：`admin@badmin.dev`
+- 密码：`ChangeMe123!`
+
+## 国际化
+
+- 默认支持 `zh-CN` 和 `en-US`
+- 首屏默认使用中文，前端 hydration 后会根据本地设置或浏览器语言切换
+- 语言切换入口位于设置页，切换结果会持久化到本地存储
+- Web 端 API 客户端会自动附带 `X-Locale` 请求头，服务端会返回对应语言的校验和鉴权错误
+
+## 常用命令
+
+```bash
+# 开发
+bun run dev
+
+# 代码质量
+bun run lint
+bun run typecheck
+bun run test
+bun run build
+
+# 数据库
+bun run db:generate
+bun run db:migrate
+bun run db:seed
+bun run db:studio
 ```
 
-Without global `turbo`, use your package manager:
+## 环境变量
 
-```sh
-cd my-turborepo
-npx turbo dev
-yarn exec turbo dev
-pnpm exec turbo dev
+### `apps/server/.env`
+
+```bash
+DB_FILE_NAME=./data/badmin.sqlite
+PORT=4000
+WEB_ORIGIN=http://localhost:3000
+SESSION_SECRET=replace-with-a-long-random-string-at-least-32-chars
+SESSION_DOMAIN=
+SESSION_SAME_SITE=lax
+SESSION_SECURE=false
+SEED_ADMIN_EMAIL=admin@badmin.dev
+SEED_ADMIN_PASSWORD=ChangeMe123!
 ```
 
-You can develop a specific package by using a [filter](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters):
+其中：
 
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
+- `SESSION_DOMAIN`：跨子域部署时可显式指定 Cookie 域
+- `SESSION_SAME_SITE`：可选 `lax` / `strict` / `none`
+- `SESSION_SECURE`：可显式覆盖 Cookie 的 `Secure` 标记
 
-```sh
-turbo dev --filter=web
+### `apps/web/.env`
+
+```bash
+VITE_API_BASE_URL=http://localhost:4000
 ```
 
-Without global `turbo`:
+## 数据库说明
 
-```sh
-npx turbo dev --filter=web
-yarn exec turbo dev --filter=web
-pnpm exec turbo dev --filter=web
+- 默认数据库为 SQLite
+- 默认文件路径：`apps/server/data/badmin.sqlite`
+- 迁移文件目录：`apps/server/drizzle`
+
+## CI 与 Release
+
+仓库内置两套 GitHub Actions：
+
+- `CI`：在 `push main` 和 `pull_request` 时执行 `lint`、`typecheck`、`test`、`build`
+- `Release`：在推送 `v*` 标签时调用 `changelogithub` 自动生成 GitHub Release
+
+如果你使用标准语义化版本标签，例如：
+
+```bash
+git tag v0.1.0
+git push origin v0.1.0
 ```
 
-### Remote Caching
-
-> [!TIP]
-> Vercel Remote Cache is free for all plans. Get started today at [vercel.com](https://vercel.com/signup?utm_source=remote-cache-sdk&utm_campaign=free_remote_cache).
-
-Turborepo can use a technique known as [Remote Caching](https://turborepo.dev/docs/core-concepts/remote-caching) to share cache artifacts across machines, enabling you to share build caches with your team and CI/CD pipelines.
-
-By default, Turborepo will cache locally. To enable Remote Caching you will need an account with Vercel. If you don't have an account you can [create one](https://vercel.com/signup?utm_source=turborepo-examples), then enter the following commands:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
-
-```sh
-cd my-turborepo
-turbo login
-```
-
-Without global `turbo`, use your package manager:
-
-```sh
-cd my-turborepo
-npx turbo login
-yarn exec turbo login
-pnpm exec turbo login
-```
-
-This will authenticate the Turborepo CLI with your [Vercel account](https://vercel.com/docs/concepts/personal-accounts/overview).
-
-Next, you can link your Turborepo to your Remote Cache by running the following command from the root of your Turborepo:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
-
-```sh
-turbo link
-```
-
-Without global `turbo`:
-
-```sh
-npx turbo link
-yarn exec turbo link
-pnpm exec turbo link
-```
-
-## Useful Links
-
-Learn more about the power of Turborepo:
-
-- [Tasks](https://turborepo.dev/docs/crafting-your-repository/running-tasks)
-- [Caching](https://turborepo.dev/docs/crafting-your-repository/caching)
-- [Remote Caching](https://turborepo.dev/docs/core-concepts/remote-caching)
-- [Filtering](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters)
-- [Configuration Options](https://turborepo.dev/docs/reference/configuration)
-- [CLI Usage](https://turborepo.dev/docs/reference/command-line-reference)
+对应的 Release workflow 会自动运行。
