@@ -53,6 +53,7 @@
 ├── apps
 │   ├── server   # Hono API、Drizzle、SQLite、seed
 │   └── web      # TanStack Start 管理后台
+├── docs         # 项目文档
 ├── packages
 │   ├── contracts # 前后端共享的 Zod schema / 类型契约
 │   └── ui        # shadcn/ui 组件与全局样式
@@ -97,6 +98,15 @@ bun run dev
 
 - 邮箱：`admin@badmin.dev`
 - 密码：`ChangeMe123!`
+
+## 文档
+
+- [文档总览](./docs/README.md)
+- [快速开始](./docs/getting-started.md)
+- [架构总览](./docs/architecture.md)
+- [鉴权与 RBAC](./docs/auth-rbac.md)
+- [定制与扩展](./docs/customization.md)
+- [开发与发布](./docs/development.md)
 
 ## 国际化
 
