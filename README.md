@@ -18,7 +18,8 @@
 - 多主题支持：`light`、`dark`、`system` 加品牌色盘切换
 - 中英文默认可用：前端界面内置 `zh-CN` / `en-US`，设置页可直接切换语言
 - API 错误支持本地化：前端请求自动携带 `X-Locale`，服务端按语言返回错误消息
-- Monorepo 结构清晰：`apps/web`、`apps/server`、`packages/*` 分层明确
+- 文档站已接入 Fumadocs：独立 `apps/docs` 应用 + 根目录 Markdown 内容源
+- Monorepo 结构清晰：`apps/docs`、`apps/web`、`apps/server`、`packages/*` 分层明确
 
 ## 技术栈
 
@@ -51,9 +52,10 @@
 ```text
 .
 ├── apps
+│   ├── docs     # Fumadocs 文档站
 │   ├── server   # Hono API、Drizzle、SQLite、seed
 │   └── web      # TanStack Start 管理后台
-├── docs         # 项目文档
+├── docs         # 文档内容源（Fumadocs MD/MDX）
 ├── packages
 │   ├── contracts # 前后端共享的 Zod schema / 类型契约
 │   └── ui        # shadcn/ui 组件与全局样式
@@ -93,6 +95,7 @@ bun run dev
 
 - 前端默认地址：`http://localhost:3000`
 - 后端默认地址：`http://localhost:4000`
+- 文档站默认地址：`http://localhost:3001`
 
 ## 默认管理员账号
 
@@ -101,7 +104,7 @@ bun run dev
 
 ## 文档
 
-- [文档总览](./docs/README.md)
+- [文档总览](./docs/index.md)
 - [快速开始](./docs/getting-started.md)
 - [架构总览](./docs/architecture.md)
 - [鉴权与 RBAC](./docs/auth-rbac.md)

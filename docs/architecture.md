@@ -1,13 +1,17 @@
-# 架构总览
+---
+title: 架构总览
+description: 了解 badmin 的 Monorepo 结构、前后端分层、共享契约与主题国际化设计。
+---
 
 ## Monorepo 结构
 
 ```text
 .
 ├── apps
+│   ├── docs     # Fumadocs 文档站
 │   ├── server   # Hono API、Drizzle、SQLite、seed
 │   └── web      # TanStack Start 管理后台
-├── docs         # 项目文档
+├── docs         # 文档内容源（Fumadocs MD/MDX）
 └── packages
     ├── contracts # 前后端共享 Zod schema / 类型契约
     └── ui        # shadcn/ui 组件、样式和字体资源

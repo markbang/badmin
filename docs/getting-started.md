@@ -1,4 +1,7 @@
-# 快速开始
+---
+title: 快速开始
+description: 本地启动 badmin、初始化数据库并排查常见启动问题。
+---
 
 ## 环境要求
 
@@ -69,6 +72,7 @@ bun run dev
 
 - 前端：`http://localhost:3000`
 - 后端：`http://localhost:4000`
+- 文档站：`http://localhost:3001`
 
 ## 默认管理员账号
 

@@ -1,4 +1,7 @@
-# 鉴权与 RBAC
+---
+title: 鉴权与 RBAC
+description: 查看 badmin 的 Session、权限点、系统角色、接口保护与前端路由守卫设计。
+---
 
 ## 鉴权模型
 

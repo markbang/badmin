@@ -1,0 +1,11 @@
+{
+  "title": "badmin",
+  "pages": [
+    "index",
+    "getting-started",
+    "architecture",
+    "auth-rbac",
+    "customization",
+    "development"
+  ]
+}
