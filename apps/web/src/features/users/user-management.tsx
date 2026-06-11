@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import type {
   CreateUserInput,
@@ -15,6 +15,7 @@ import { UserTable } from '@/features/users/user-table'
 import { ApiError, api } from '@/lib/api'
 import { useAuth } from '@/lib/auth'
 import { useI18n } from '@/lib/i18n'
+import { useDebouncedValue } from '@/lib/use-debounced-value'
 
 const defaultQuery: UserListQuery = {
   page: 1,
@@ -23,19 +24,45 @@ const defaultQuery: UserListQuery = {
   status: 'all',
 }
 
-async function loadRoleOptions() {
-  const items: RoleDetail[] = []
-  let page = 1
-  let totalPages = 1
+export async function loadRoleOptions(signal?: AbortSignal) {
+  const firstPage = await api.listRoles({ page: 1, pageSize: 50 }, signal)
+  const remainingPages = Array.from(
+    { length: Math.max(0, firstPage.pagination.totalPages - 1) },
+    (_, index) => index + 2,
+  )
 
-  while (page <= totalPages) {
-    const result = await api.listRoles({ page, pageSize: 50 })
-    items.push(...result.items)
-    totalPages = result.pagination.totalPages
-    page += 1
+  const remainingResults = await Promise.all(
+    remainingPages.map((page) =>
+      api.listRoles({ page, pageSize: 50 }, signal),
+    ),
+  )
+
+  return [firstPage, ...remainingResults].flatMap((result) => result.items)
+}
+
+export function getUserRefreshQuery({
+  affected,
+  currentLength,
+  loadedQuery,
+  latestQuery,
+}: {
+  affected: number
+  currentLength: number
+  loadedQuery: UserListQuery
+  latestQuery: UserListQuery
+}) {
+  if (
+    loadedQuery.page === latestQuery.page &&
+    loadedQuery.pageSize === latestQuery.pageSize &&
+    loadedQuery.q === latestQuery.q &&
+    loadedQuery.status === latestQuery.status &&
+    latestQuery.page > 1 &&
+    currentLength <= affected
+  ) {
+    return { ...latestQuery, page: latestQuery.page - 1 }
   }
 
-  return items
+  return latestQuery
 }
 
 export function UserManagement() {
@@ -44,7 +71,9 @@ export function UserManagement() {
   const canWrite = auth.user?.permissions.includes('users:write') ?? false
   const [query, setQuery] = useState<UserListQuery>(defaultQuery)
   const [users, setUsers] = useState<UserDetail[]>([])
-  const [pagination, setPagination] = useState<Awaited<ReturnType<typeof api.listUsers>>['pagination']>({
+  const [pagination, setPagination] = useState<
+    Awaited<ReturnType<typeof api.listUsers>>['pagination']
+  >({
     page: 1,
     pageSize: 10,
     total: 0,
@@ -54,30 +83,60 @@ export function UserManagement() {
   const [selectedUser, setSelectedUser] = useState<UserDetail | null>(null)
   const [usersLoading, setUsersLoading] = useState(true)
   const [rolesLoading, setRolesLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
+  const [usersError, setUsersError] = useState<string | null>(null)
+  const [rolesError, setRolesError] = useState<string | null>(null)
+  const usersRequestIdRef = useRef(0)
+  const rolesRequestIdRef = useRef(0)
+  const loadedUsersQueryRef = useRef<UserListQuery>(defaultQuery)
+  const queryRef = useRef<UserListQuery>(query)
+  const usersLengthRef = useRef(0)
+  const debouncedQuery = useDebouncedValue(query, 250)
 
-  async function loadUsers(nextQuery: UserListQuery) {
+  queryRef.current = query
+  usersLengthRef.current = users.length
+
+  async function loadUsers(nextQuery: UserListQuery, signal?: AbortSignal) {
+    const requestId = usersRequestIdRef.current + 1
+    usersRequestIdRef.current = requestId
     setUsersLoading(true)
 
     try {
-      const result = await api.listUsers(nextQuery)
+      const result = await api.listUsers(nextQuery, signal)
+
+      if (signal?.aborted || requestId !== usersRequestIdRef.current) {
+        return
+      }
+
       setUsers(result.items)
+      loadedUsersQueryRef.current = nextQuery
       setPagination(result.pagination)
-      setError(null)
+      setUsersError(null)
     } catch (cause) {
-      setError(cause instanceof ApiError ? cause.message : t('users.loadFailed'))
+      if (cause instanceof DOMException && cause.name === 'AbortError') {
+        return
+      }
+
+      if (requestId === usersRequestIdRef.current) {
+        setUsersError(
+          cause instanceof ApiError ? cause.message : t('users.loadFailed'),
+        )
+      }
     } finally {
-      setUsersLoading(false)
+      if (!signal?.aborted && requestId === usersRequestIdRef.current) {
+        setUsersLoading(false)
+      }
     }
   }
 
   async function refreshAfterMutation(affected: number) {
-    const nextQuery =
-      query.page > 1 && users.length <= affected
-        ? { ...query, page: query.page - 1 }
-        : query
+    const nextQuery = getUserRefreshQuery({
+      affected,
+      currentLength: usersLengthRef.current,
+      latestQuery: queryRef.current,
+      loadedQuery: loadedUsersQueryRef.current,
+    })
 
-    if (nextQuery.page !== query.page) {
+    if (nextQuery.page !== queryRef.current.page) {
       setQuery(nextQuery)
       return
     }
@@ -86,32 +145,50 @@ export function UserManagement() {
   }
 
   useEffect(() => {
-    void loadUsers(query)
-  }, [query, t])
+    const controller = new AbortController()
+
+    void loadUsers(debouncedQuery, controller.signal)
+
+    return () => controller.abort()
+  }, [debouncedQuery, t])
 
   useEffect(() => {
-    let cancelled = false
+    const controller = new AbortController()
+    const requestId = rolesRequestIdRef.current + 1
+    rolesRequestIdRef.current = requestId
 
     async function loadRoles() {
       setRolesLoading(true)
 
       try {
-        const items = await loadRoleOptions()
+        const items = await loadRoleOptions(controller.signal)
 
-        if (cancelled) {
+        if (
+          controller.signal.aborted ||
+          requestId !== rolesRequestIdRef.current
+        ) {
           return
         }
 
         setRoles(items)
-        setError(null)
+        setRolesError(null)
       } catch (cause) {
-        if (cancelled) {
+        if (cause instanceof DOMException && cause.name === 'AbortError') {
           return
         }
 
-        setError(cause instanceof ApiError ? cause.message : t('users.rolesLoadFailed'))
+        if (requestId === rolesRequestIdRef.current) {
+          setRolesError(
+            cause instanceof ApiError
+              ? cause.message
+              : t('users.rolesLoadFailed'),
+          )
+        }
       } finally {
-        if (!cancelled) {
+        if (
+          !controller.signal.aborted &&
+          requestId === rolesRequestIdRef.current
+        ) {
           setRolesLoading(false)
         }
       }
@@ -120,7 +197,7 @@ export function UserManagement() {
     void loadRoles()
 
     return () => {
-      cancelled = true
+      controller.abort()
     }
   }, [t])
 
@@ -137,7 +214,9 @@ export function UserManagement() {
       setSelectedUser(null)
       await refreshAfterMutation(1)
     } catch (cause) {
-      toast.error(cause instanceof ApiError ? cause.message : t('users.saveFailed'))
+      toast.error(
+        cause instanceof ApiError ? cause.message : t('users.saveFailed'),
+      )
     }
   }
 
@@ -167,11 +246,17 @@ export function UserManagement() {
 
       await refreshAfterMutation(input.userIds.length)
     } catch (cause) {
-      toast.error(cause instanceof ApiError ? cause.message : t('users.batch.failed'))
+      toast.error(
+        cause instanceof ApiError ? cause.message : t('users.batch.failed'),
+      )
     }
   }
 
-  async function resetPassword(user: UserDetail, nextPassword: string, revokeSessionsNow: boolean) {
+  async function resetPassword(
+    user: UserDetail,
+    nextPassword: string,
+    revokeSessionsNow: boolean,
+  ) {
     try {
       await api.resetUserPassword(user.id, {
         nextPassword,
@@ -184,7 +269,11 @@ export function UserManagement() {
       )
       await refreshAfterMutation(1)
     } catch (cause) {
-      toast.error(cause instanceof ApiError ? cause.message : t('users.password.resetFailed'))
+      toast.error(
+        cause instanceof ApiError
+          ? cause.message
+          : t('users.password.resetFailed'),
+      )
       throw cause
     }
   }
@@ -195,7 +284,9 @@ export function UserManagement() {
       toast.success(t('users.revokeSuccess'))
       await refreshAfterMutation(1)
     } catch (cause) {
-      toast.error(cause instanceof ApiError ? cause.message : t('users.revokeFailed'))
+      toast.error(
+        cause instanceof ApiError ? cause.message : t('users.revokeFailed'),
+      )
       throw cause
     }
   }
@@ -211,23 +302,28 @@ export function UserManagement() {
       toast.success(t('users.deleteSuccess'))
       await refreshAfterMutation(1)
     } catch (cause) {
-      toast.error(cause instanceof ApiError ? cause.message : t('users.deleteFailed'))
+      toast.error(
+        cause instanceof ApiError ? cause.message : t('users.deleteFailed'),
+      )
       throw cause
     }
   }
 
   const initialLoading = rolesLoading || (usersLoading && users.length === 0)
+  const error = usersError ?? rolesError
 
   return (
     <div className="flex flex-col gap-8">
       <PageHeading
-        eyebrow="Users"
         title={t('users.title')}
         description={t('users.description')}
       />
 
       {error && !initialLoading ? (
-        <div className="rounded-[1.8rem] border border-destructive/30 bg-destructive/10 px-5 py-4 text-sm text-destructive">
+        <div
+          data-gsap="reveal"
+          className="rounded-xl border border-destructive/30 bg-destructive/10 px-5 py-4 text-sm text-destructive"
+        >
           {error}
         </div>
       ) : null}
@@ -238,7 +334,7 @@ export function UserManagement() {
           <LoadingCard />
         </div>
       ) : (
-        <div className="grid gap-4 xl:grid-cols-[380px_1fr]">
+        <div data-gsap="reveal" className="grid gap-4 xl:grid-cols-[380px_1fr]">
           <UserForm
             disabled={!canWrite}
             roles={roles}

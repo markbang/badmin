@@ -49,6 +49,7 @@ interface RequestOptions<T> {
   method?: 'DELETE' | 'GET' | 'PATCH' | 'POST'
   query?: Record<string, boolean | number | string | null | undefined>
   schema: ZodType<T>
+  signal?: AbortSignal
 }
 
 function createRequestUrl(
@@ -82,6 +83,7 @@ async function request<T>(path: string, options: RequestOptions<T>) {
     },
     body: options.body ? JSON.stringify(options.body) : undefined,
     credentials: 'include',
+    signal: options.signal,
   })
   const payload = await response.json().catch(() => null)
 
@@ -135,12 +137,13 @@ export const api = {
     })
   },
 
-  listUsers(query?: Partial<UserListQuery>) {
+  listUsers(query?: Partial<UserListQuery>, signal?: AbortSignal) {
     const parsedQuery = userListQuerySchema.parse(query ?? {})
 
     return request('/users', {
       query: parsedQuery,
       schema: listUsersResponseSchema,
+      signal,
     })
   },
 
@@ -190,12 +193,13 @@ export const api = {
     })
   },
 
-  listRoles(query?: Partial<RoleListQuery>) {
+  listRoles(query?: Partial<RoleListQuery>, signal?: AbortSignal) {
     const parsedQuery = roleListQuerySchema.parse(query ?? {})
 
     return request('/roles', {
       query: parsedQuery,
       schema: listRolesResponseSchema,
+      signal,
     })
   },
 

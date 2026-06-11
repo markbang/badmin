@@ -34,10 +34,10 @@ export function AuthGuard(props: AuthGuardProps) {
   if (auth.status === 'error') {
     return (
       <AdminShell>
-        <Empty className="min-h-[60vh] rounded-[2rem] border-border bg-background/70">
+        <Empty className="min-h-[60vh] rounded-xl border-border bg-background">
           <EmptyHeader>
             <EmptyMedia variant="icon">
-              <AlertTriangle />
+              <AlertTriangle aria-hidden="true" />
             </EmptyMedia>
             <EmptyTitle>{t('authGuard.sessionInitFailed')}</EmptyTitle>
             <EmptyDescription>
@@ -59,10 +59,10 @@ export function AuthGuard(props: AuthGuardProps) {
   if (props.permission && !auth.user.permissions.includes(props.permission)) {
     return (
       <AdminShell>
-        <Empty className="min-h-[60vh] rounded-[2rem] border-border bg-background/70">
+        <Empty className="min-h-[60vh] rounded-xl border-border bg-background">
           <EmptyHeader>
             <EmptyMedia variant="icon">
-              <ShieldAlert />
+              <ShieldAlert aria-hidden="true" />
             </EmptyMedia>
             <EmptyTitle>{t('authGuard.noPermission')}</EmptyTitle>
             <EmptyDescription>

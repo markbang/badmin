@@ -26,6 +26,7 @@ import {
   getNavigationSummary,
   getVisibleNavigation,
 } from '@/components/admin-navigation'
+import { GsapPresence } from '@/components/gsap-presence'
 import { LocaleSwitcher } from '@/components/locale-switcher'
 import { useAuth } from '@/lib/auth'
 import { formatRoleReferenceName, useI18n } from '@/lib/i18n'
@@ -51,10 +52,12 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
   const items = getVisibleNavigation(user.permissions)
   const roleLabel =
-    user.roles.map((role) => formatRoleReferenceName(locale, role)).join(' / ')
-    || t('admin.unassignedRole')
+    user.roles
+      .map((role) => formatRoleReferenceName(locale, role))
+      .join(' / ') || t('admin.unassignedRole')
   const themeLabel =
-    paletteOptions.find((option) => option.value === theme.palette)?.value ?? 'default'
+    paletteOptions.find((option) => option.value === theme.palette)?.value ??
+    'default'
   const currentPage = getActiveNavigationItem(location.pathname, items)
   const currentSummary = t(getNavigationSummary(location.pathname))
 
@@ -86,16 +89,22 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                   <Button
                     variant="outline"
                     size="icon"
-                    className="rounded-2xl lg:hidden"
+                    className="rounded-xl lg:hidden"
                     aria-label={t('admin.openNavigation')}
                   >
-                    <Menu />
+                    <Menu aria-hidden="true" />
                   </Button>
                 </SheetTrigger>
-                <SheetContent side="left" className="w-[88vw] max-w-[340px] p-4 lg:hidden">
+                <SheetContent
+                  closeLabel={t('common.closePanel')}
+                  side="left"
+                  className="w-[88vw] max-w-[340px] p-4 lg:hidden"
+                >
                   <SheetHeader className="sr-only">
                     <SheetTitle>{t('admin.navigation.title')}</SheetTitle>
-                    <SheetDescription>{t('admin.navigation.description')}</SheetDescription>
+                    <SheetDescription>
+                      {t('admin.navigation.description')}
+                    </SheetDescription>
                   </SheetHeader>
                   <NavigationContent
                     initials={initials}
@@ -125,7 +134,9 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                       <>
                         <BreadcrumbSeparator />
                         <BreadcrumbItem>
-                          <BreadcrumbPage>{t(currentPage.labelKey)}</BreadcrumbPage>
+                          <BreadcrumbPage>
+                            {t(currentPage.labelKey)}
+                          </BreadcrumbPage>
                         </BreadcrumbItem>
                       </>
                     ) : null}
@@ -138,12 +149,13 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
               <div className="hidden items-center gap-3 md:flex">
                 <div className="flex items-center gap-2 rounded-full border border-border/70 bg-card/80 px-3 py-2 shadow-sm">
-                  <Languages className="text-muted-foreground" />
+                  <Languages aria-hidden="true" className="text-muted-foreground" />
                   <LocaleSwitcher className="h-8 min-w-28 border-0 bg-transparent px-0 shadow-none focus:ring-0" />
                 </div>
                 <Badge variant="outline" className="rounded-full px-3 py-1">
-                  <Palette data-icon="inline-start" />
-                  {t(`theme.palette.${themeLabel}.label`)} / {t(`theme.mode.${theme.resolvedMode}`)}
+                  <Palette aria-hidden="true" data-icon="inline-start" />
+                  {t(`theme.palette.${themeLabel}.label`)} /{' '}
+                  {t(`theme.mode.${theme.resolvedMode}`)}
                 </Badge>
                 <div className="flex items-center gap-3 rounded-full border border-border/70 bg-card/80 px-3 py-2 shadow-sm">
                   <Avatar className="size-9">
@@ -151,7 +163,9 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                   </Avatar>
                   <div className="min-w-0">
                     <p className="truncate text-sm font-medium">{user.name}</p>
-                    <p className="truncate text-xs text-muted-foreground">{user.email}</p>
+                    <p className="truncate text-xs text-muted-foreground">
+                      {user.email}
+                    </p>
                   </div>
                 </div>
               </div>
@@ -163,9 +177,9 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             tabIndex={-1}
             className="min-w-0 flex-1 px-4 py-4 outline-none lg:px-8 lg:py-6"
           >
-            <div className="content-stage min-h-[calc(100vh-7.5rem)] rounded-[2rem] border border-border/70 bg-card/78 p-5 shadow-panel backdrop-blur xl:p-8">
+            <GsapPresence className="content-stage min-h-[calc(100vh-7.5rem)] rounded-xl border border-border/70 bg-background/70 p-4 xl:p-6">
               {children}
-            </div>
+            </GsapPresence>
           </main>
         </div>
       </div>

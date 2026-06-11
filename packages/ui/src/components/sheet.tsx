@@ -6,9 +6,9 @@ import { cn } from "@repo/ui/lib/utils"
 import { Button } from "@repo/ui/components/button"
 
 const SIDE_CLASS_NAME = {
-  top: "inset-x-0 top-0 rounded-b-2xl border-b",
+  top: "inset-x-0 top-0 rounded-b-xl border-b",
   right: "inset-y-0 right-0 h-full w-full max-w-sm border-l sm:max-w-md",
-  bottom: "inset-x-0 bottom-0 rounded-t-[1.75rem] border-t",
+  bottom: "inset-x-0 bottom-0 rounded-t-xl border-t",
   left: "inset-y-0 left-0 h-full w-full max-w-sm border-r sm:max-w-md",
 } as const
 
@@ -47,10 +47,12 @@ function SheetOverlay({
 function SheetContent({
   className,
   children,
+  closeLabel = "Close panel",
   side = "right",
   showCloseButton = true,
   ...props
 }: React.ComponentProps<typeof Dialog.Content> & {
+  closeLabel?: string
   side?: keyof typeof SIDE_CLASS_NAME
   showCloseButton?: boolean
 }) {
@@ -61,7 +63,7 @@ function SheetContent({
         data-slot="sheet-content"
         data-side={side}
         className={cn(
-          "fixed z-50 flex flex-col gap-4 bg-background p-4 shadow-panel outline-none",
+          "fixed z-50 flex max-h-[100dvh] flex-col gap-4 overflow-y-auto overscroll-contain bg-background p-4 shadow-panel outline-none",
           SIDE_CLASS_NAME[side],
           className
         )}
@@ -74,9 +76,9 @@ function SheetContent({
               variant="ghost"
               size="icon-sm"
               className="absolute right-4 top-4 rounded-full"
-              aria-label="关闭面板"
+              aria-label={closeLabel}
             >
-              <XIcon />
+              <XIcon aria-hidden="true" />
             </Button>
           </Dialog.Close>
         ) : null}

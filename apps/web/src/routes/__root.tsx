@@ -1,5 +1,4 @@
 import { HeadContent, Scripts, createRootRoute } from '@tanstack/react-router'
-import { TanStackRouterDevtools } from '@tanstack/react-router-devtools'
 import { Toaster } from 'sonner'
 import '@unocss/reset/tailwind.css'
 import { AuthProvider } from '@/lib/auth'
@@ -14,6 +13,16 @@ export const Route = createRootRoute({
     meta: [
       { charSet: 'utf-8' },
       { name: 'viewport', content: 'width=device-width, initial-scale=1' },
+      {
+        name: 'theme-color',
+        media: '(prefers-color-scheme: light)',
+        content: '#f8f7f2',
+      },
+      {
+        name: 'theme-color',
+        media: '(prefers-color-scheme: dark)',
+        content: '#111827',
+      },
       { title: 'badmin' },
     ],
     links: [
@@ -54,7 +63,6 @@ function RootDocument({ children }: { children: React.ReactNode }) {
       <body>
         <AppProviders>
           {children}
-          <TanStackRouterDevtools position="bottom-right" />
         </AppProviders>
         <Scripts />
       </body>
