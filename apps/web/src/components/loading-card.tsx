@@ -3,7 +3,10 @@ import { Skeleton } from '@repo/ui/components/skeleton'
 
 export function LoadingCard() {
   return (
-    <Card className="border-border/70 bg-card/80 shadow-panel backdrop-blur">
+    <Card
+      data-gsap="reveal"
+      className="border-border/70 bg-card shadow-none"
+    >
       <CardHeader className="gap-3">
         <Skeleton className="h-6 w-40" />
         <Skeleton className="h-4 w-64" />

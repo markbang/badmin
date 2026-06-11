@@ -1,8 +1,4 @@
-import {
-  defineConfig,
-  presetWind4,
-  transformerVariantGroup,
-} from 'unocss'
+import { defineConfig, presetWind4, transformerVariantGroup } from 'unocss'
 
 const hslVar = (variable: string) => `hsl(var(${variable}))`
 
@@ -14,14 +10,12 @@ export default defineConfig({
       '../../packages/contracts/src/**/*.ts',
     ],
   },
-  presets: [
-    presetWind4(),
-  ],
+  presets: [presetWind4()],
   transformers: [transformerVariantGroup()],
   theme: {
     font: {
       sans: '"Manrope", ui-sans-serif, system-ui, sans-serif',
-      display: '"Fraunces", ui-serif, Georgia, serif',
+      display: '"Manrope", ui-sans-serif, system-ui, sans-serif',
       mono: '"IBM Plex Mono", ui-monospace, SFMono-Regular, monospace',
     },
     colors: {
@@ -75,12 +69,12 @@ export default defineConfig({
       },
     },
     shadow: {
-      panel: '0 24px 60px rgba(15, 23, 42, 0.16)',
-      halo: '0 0 0 1px hsl(var(--border)) inset, 0 18px 32px rgba(15, 23, 42, 0.12)',
+      panel: '0 1px 2px rgba(15, 23, 42, 0.08)',
+      halo: '0 0 0 1px hsl(var(--border)) inset, 0 6px 14px rgba(15, 23, 42, 0.08)',
     },
     radius: {
-      xl: '1.5rem',
-      '2xl': '1.75rem',
+      xl: '0.875rem',
+      '2xl': '1rem',
     },
   },
 })

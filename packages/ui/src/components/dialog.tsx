@@ -40,9 +40,11 @@ function DialogOverlay({
 function DialogContent({
   className,
   children,
+  closeLabel = "Close dialog",
   showCloseButton = true,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
+  closeLabel?: string
   showCloseButton?: boolean
 }) {
   return (
@@ -51,7 +53,7 @@ function DialogContent({
       <DialogPrimitive.Content
         data-slot="dialog-content"
         className={cn(
-          "fixed left-1/2 top-1/2 z-50 flex w-[min(92vw,32rem)] -translate-x-1/2 -translate-y-1/2 flex-col gap-4 rounded-[1.5rem] border bg-background p-6 shadow-panel outline-none",
+          "fixed left-1/2 top-1/2 z-50 flex max-h-[calc(100dvh-2rem)] w-[min(92vw,32rem)] -translate-x-1/2 -translate-y-1/2 flex-col gap-4 overflow-y-auto overscroll-contain rounded-xl border bg-background p-6 shadow-panel outline-none",
           className
         )}
         {...props}
@@ -64,9 +66,9 @@ function DialogContent({
               variant="ghost"
               size="icon-sm"
               className="absolute right-4 top-4 rounded-full"
-              aria-label="关闭弹窗"
+              aria-label={closeLabel}
             >
-              <XIcon />
+              <XIcon aria-hidden="true" />
             </Button>
           </DialogPrimitive.Close>
         ) : null}
@@ -105,7 +107,7 @@ function DialogTitle({
   return (
     <DialogPrimitive.Title
       data-slot="dialog-title"
-      className={cn("text-lg font-semibold tracking-[-0.02em]", className)}
+      className={cn("text-lg font-semibold", className)}
       {...props}
     />
   )

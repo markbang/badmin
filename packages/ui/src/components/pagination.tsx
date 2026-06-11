@@ -8,7 +8,7 @@ function Pagination({ className, ...props }: React.ComponentProps<"nav">) {
   return (
     <nav
       role="navigation"
-      aria-label="分页导航"
+      aria-label="Pagination"
       data-slot="pagination"
       className={cn("mx-auto flex w-full justify-center", className)}
       {...props}
@@ -57,47 +57,54 @@ function PaginationLink({
   )
 }
 
-function PaginationPrevious(props: React.ComponentProps<typeof PaginationLink>) {
+function PaginationPrevious({
+  children = "Previous",
+  ...props
+}: React.ComponentProps<typeof PaginationLink>) {
   return (
     <PaginationLink
-      aria-label="上一页"
+      aria-label="Previous page"
       size="sm"
       className="gap-1 pl-2.5 pr-3"
       {...props}
     >
-      <ChevronLeftIcon />
-      上一页
+      <ChevronLeftIcon aria-hidden="true" />
+      <span className="hidden sm:inline">{children}</span>
     </PaginationLink>
   )
 }
 
-function PaginationNext(props: React.ComponentProps<typeof PaginationLink>) {
+function PaginationNext({
+  children = "Next",
+  ...props
+}: React.ComponentProps<typeof PaginationLink>) {
   return (
     <PaginationLink
-      aria-label="下一页"
+      aria-label="Next page"
       size="sm"
       className="gap-1 pl-3 pr-2.5"
       {...props}
     >
-      下一页
-      <ChevronRightIcon />
+      <span className="hidden sm:inline">{children}</span>
+      <ChevronRightIcon aria-hidden="true" />
     </PaginationLink>
   )
 }
 
 function PaginationEllipsis({
+  children = "More pages",
   className,
   ...props
-}: React.ComponentProps<"span">) {
+}: React.ComponentProps<"span"> & { children?: React.ReactNode }) {
   return (
     <span
-      aria-hidden
+      aria-label={typeof children === "string" ? children : undefined}
       data-slot="pagination-ellipsis"
       className={cn("flex size-8 items-center justify-center text-muted-foreground", className)}
       {...props}
     >
-      <MoreHorizontalIcon />
-      <span className="sr-only">更多分页</span>
+      <MoreHorizontalIcon aria-hidden="true" />
+      <span className="sr-only">{children}</span>
     </span>
   )
 }

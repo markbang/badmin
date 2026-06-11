@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { ResetUserPasswordInput, UserDetail } from '@repo/contracts'
 import { Button } from '@repo/ui/components/button'
 import { Checkbox } from '@repo/ui/components/checkbox'
@@ -10,7 +10,14 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@repo/ui/components/dialog'
-import { Field, FieldContent, FieldDescription, FieldGroup, FieldLabel } from '@repo/ui/components/field'
+import {
+  Field,
+  FieldContent,
+  FieldDescription,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+} from '@repo/ui/components/field'
 import { Input } from '@repo/ui/components/input'
 import { useI18n } from '@/lib/i18n'
 
@@ -28,16 +35,27 @@ export function UserResetPasswordDialog(props: UserResetPasswordDialogProps) {
   const { t } = useI18n()
   const [nextPassword, setNextPassword] = useState(DEFAULT_PASSWORD)
   const [revokeSessions, setRevokeSessions] = useState(true)
+  const [passwordError, setPasswordError] = useState('')
+  const passwordRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
     if (!props.open) {
       setNextPassword(DEFAULT_PASSWORD)
       setRevokeSessions(true)
+      setPasswordError('')
     }
   }, [props.open])
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
+
+    if (nextPassword.length < 8) {
+      setPasswordError(t('form.error.minLength', { count: 8 }))
+      passwordRef.current?.focus()
+      return
+    }
+
+    setPasswordError('')
     await props.onSubmit({
       nextPassword,
       revokeSessions,
@@ -46,7 +64,7 @@ export function UserResetPasswordDialog(props: UserResetPasswordDialogProps) {
 
   return (
     <Dialog open={props.open} onOpenChange={props.onOpenChange}>
-      <DialogContent>
+      <DialogContent closeLabel={t('common.closeDialog')}>
         <DialogHeader>
           <DialogTitle>{t('users.resetDialog.title')}</DialogTitle>
           <DialogDescription>
@@ -58,27 +76,47 @@ export function UserResetPasswordDialog(props: UserResetPasswordDialogProps) {
 
         <form className="flex flex-col gap-6" onSubmit={submit}>
           <FieldGroup>
-            <Field>
-              <FieldLabel htmlFor="reset-password">{t('users.resetDialog.newPassword')}</FieldLabel>
+            <Field data-invalid={Boolean(passwordError)}>
+              <FieldLabel htmlFor="reset-password">
+                {t('users.resetDialog.newPassword')}
+              </FieldLabel>
               <FieldContent>
                 <Input
                   id="reset-password"
+                  ref={passwordRef}
+                  name="nextPassword"
                   type="password"
+                  autoComplete="new-password"
+                  aria-describedby="reset-password-help reset-password-error"
+                  aria-invalid={Boolean(passwordError)}
                   value={nextPassword}
                   onChange={(event) => setNextPassword(event.target.value)}
                 />
-                <FieldDescription>{t('users.resetDialog.newPasswordHint')}</FieldDescription>
+                <FieldDescription id="reset-password-help">
+                  {t('users.resetDialog.newPasswordHint')}
+                </FieldDescription>
+                <FieldError id="reset-password-error">
+                  {passwordError}
+                </FieldError>
               </FieldContent>
             </Field>
 
             <Field orientation="horizontal">
               <Checkbox
+                id="reset-revoke-sessions"
+                aria-label={t('users.resetDialog.revokeAria')}
                 checked={revokeSessions}
-                onCheckedChange={(checked) => setRevokeSessions(checked === true)}
+                onCheckedChange={(checked) =>
+                  setRevokeSessions(checked === true)
+                }
               />
               <FieldContent>
-                <FieldLabel>{t('users.resetDialog.revoke')}</FieldLabel>
-                <FieldDescription>{t('users.resetDialog.revokeHint')}</FieldDescription>
+                <FieldLabel htmlFor="reset-revoke-sessions">
+                  {t('users.resetDialog.revoke')}
+                </FieldLabel>
+                <FieldDescription>
+                  {t('users.resetDialog.revokeHint')}
+                </FieldDescription>
               </FieldContent>
             </Field>
           </FieldGroup>
@@ -92,8 +130,13 @@ export function UserResetPasswordDialog(props: UserResetPasswordDialogProps) {
             >
               {t('common.cancel')}
             </Button>
-            <Button type="submit" disabled={props.loading || nextPassword.length < 8}>
-              {props.loading ? t('users.resetDialog.submitting') : t('users.resetDialog.confirm')}
+            <Button
+              type="submit"
+              disabled={props.loading}
+            >
+              {props.loading
+                ? t('users.resetDialog.submitting')
+                : t('users.resetDialog.confirm')}
             </Button>
           </DialogFooter>
         </form>

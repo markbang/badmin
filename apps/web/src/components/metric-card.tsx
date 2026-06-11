@@ -8,13 +8,18 @@ interface MetricCardProps {
 
 export function MetricCard(props: MetricCardProps) {
   return (
-    <Card className="border-border/60 bg-card/80 shadow-panel backdrop-blur">
-      <CardContent className="flex flex-col gap-6 p-6">
-        <div className="flex items-center justify-between text-xs uppercase tracking-[0.24em] text-muted-foreground">
+    <Card
+      data-gsap="reveal"
+      className="metric-card border-border/60 bg-card shadow-panel"
+    >
+      <CardContent className="flex min-h-32 flex-col justify-between gap-5 p-5">
+        <div className="flex items-start justify-between gap-4 text-xs uppercase tracking-[0.12em] text-muted-foreground">
           <span>{props.label}</span>
-          <span>{props.trend}</span>
+          <span className="rounded-full border border-border/70 bg-background/70 px-2.5 py-1 font-mono normal-case text-foreground">
+            {props.trend}
+          </span>
         </div>
-        <div className="font-display text-5xl leading-none tracking-[-0.06em] text-foreground">
+        <div className="font-display text-4xl leading-none text-foreground tabular-nums">
           {props.value}
         </div>
       </CardContent>

@@ -1,11 +1,10 @@
 @import "@fontsource/manrope/latin.css";
-@import "@fontsource/fraunces/latin.css";
 @import "@fontsource/ibm-plex-mono/latin.css";
 
 :root {
-  --radius: 1.4rem;
-  --radius-sm: calc(var(--radius) - 0.5rem);
-  --radius-md: calc(var(--radius) - 0.25rem);
+  --radius: 0.75rem;
+  --radius-sm: calc(var(--radius) - 0.25rem);
+  --radius-md: calc(var(--radius) - 0.125rem);
   --radius-lg: var(--radius);
   --background: 48 33% 97%;
   --foreground: 222 34% 12%;
