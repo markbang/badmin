@@ -152,7 +152,10 @@ export function NavigationContent({
       <Separator className="bg-sidebar-border" />
 
       <div className="flex items-center gap-3">
-        <Avatar className="size-11 border border-sidebar-border bg-sidebar-foreground/5">
+        <Avatar
+          aria-hidden="true"
+          className="size-11 border border-sidebar-border bg-sidebar-foreground/5"
+        >
           <AvatarFallback>{initials}</AvatarFallback>
         </Avatar>
         <div className="min-w-0 flex-1">

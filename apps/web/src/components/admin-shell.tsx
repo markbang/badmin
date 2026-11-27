@@ -6,20 +6,17 @@ import { Badge } from '@repo/ui/components/badge'
 import {
   Breadcrumb,
   BreadcrumbItem,
-  BreadcrumbLink,
+  breadcrumbLinkClassName,
   BreadcrumbList,
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from '@repo/ui/components/breadcrumb'
-import { Button } from '@repo/ui/components/button'
 import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from '@repo/ui/components/sheet'
+  Drawer,
+  DrawerContent,
+  DrawerTitle,
+  DrawerTrigger,
+} from '@repo/ui/components/drawer'
 import {
   NavigationContent,
   getActiveNavigationItem,
@@ -84,28 +81,22 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         <div className="flex min-w-0 flex-1 flex-col">
           <header className="sticky top-0 z-30 border-b border-border/60 bg-background/78 backdrop-blur-xl">
             <div className="flex min-h-18 items-center gap-3 px-4 py-3 lg:px-8">
-              <Sheet open={mobileNavOpen} onOpenChange={setMobileNavOpen}>
-                <SheetTrigger asChild>
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    className="rounded-xl lg:hidden"
-                    aria-label={t('admin.openNavigation')}
-                  >
-                    <Menu aria-hidden="true" />
-                  </Button>
-                </SheetTrigger>
-                <SheetContent
-                  closeLabel={t('common.closePanel')}
-                  side="left"
-                  className="w-[88vw] max-w-[340px] p-4 lg:hidden"
+              <Drawer
+                side="left"
+                preventEdgeSwipe
+                open={mobileNavOpen}
+                onOpenChange={setMobileNavOpen}
+              >
+                <DrawerTrigger
+                  className="rounded-xl lg:hidden"
+                  aria-label={t('admin.openNavigation')}
                 >
-                  <SheetHeader className="sr-only">
-                    <SheetTitle>{t('admin.navigation.title')}</SheetTitle>
-                    <SheetDescription>
-                      {t('admin.navigation.description')}
-                    </SheetDescription>
-                  </SheetHeader>
+                  <Menu aria-hidden="true" />
+                </DrawerTrigger>
+                <DrawerContent className="p-4 lg:hidden">
+                  <DrawerTitle className="sr-only">
+                    {t('admin.navigation.title')}
+                  </DrawerTitle>
                   <NavigationContent
                     initials={initials}
                     items={items}
@@ -119,16 +110,16 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                     userName={user.name}
                     userRoles={user.roles}
                   />
-                </SheetContent>
-              </Sheet>
+                </DrawerContent>
+              </Drawer>
 
               <div className="min-w-0 flex-1">
                 <Breadcrumb>
                   <BreadcrumbList>
                     <BreadcrumbItem>
-                      <BreadcrumbLink asChild>
-                        <Link to="/">{t('admin.console')}</Link>
-                      </BreadcrumbLink>
+                      <Link to="/" className={breadcrumbLinkClassName}>
+                        {t('admin.console')}
+                      </Link>
                     </BreadcrumbItem>
                     {currentPage && currentPage.to !== '/' ? (
                       <>
@@ -158,7 +149,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                   {t(`theme.mode.${theme.resolvedMode}`)}
                 </Badge>
                 <div className="flex items-center gap-3 rounded-full border border-border/70 bg-card/80 px-3 py-2 shadow-sm">
-                  <Avatar className="size-9">
+                  <Avatar aria-hidden="true" className="size-9">
                     <AvatarFallback>{initials}</AvatarFallback>
                   </Avatar>
                   <div className="min-w-0">

@@ -9,7 +9,6 @@ export const enUSMessages = {
   'common.notLoggedInYet': 'Never signed in',
   'common.refreshing': 'Refreshing…',
   'common.closeDialog': 'Close dialog',
-  'common.closePanel': 'Close panel',
   'common.pagination': 'Page {page} / {totalPages}, {pageSize} per page',
   'common.pagination.label': 'Pagination',
   'common.pagination.previous': 'Previous',
@@ -67,8 +66,6 @@ export const enUSMessages = {
   'admin.skipToContent': 'Skip to main content',
   'admin.openNavigation': 'Open navigation menu',
   'admin.navigation.title': 'Admin navigation',
-  'admin.navigation.description':
-    'Switch pages, inspect roles, and sign out of the current session.',
   'admin.console': 'Console',
   'admin.workspace': 'Workspace',
   'admin.foundation': 'Admin foundation',
