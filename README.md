@@ -7,7 +7,7 @@
 
 `badmin` 是一个可直接开箱的前后端分离后台模板，目标不是演示概念，而是提供一套能继续演进的管理后台基座。
 
-- 前端：TanStack Start、shadcn/ui、UnoCSS
+- 前端：TanStack Start、ui-sdk、UnoCSS
 - 后端：Bun、Hono、Drizzle ORM、SQLite（`bun:sqlite`）、Zod
 - 基础能力：登录鉴权、Session Cookie、RBAC、用户管理、角色管理、多主题切换、中英文 i18n
 - 测试：`bun test`
@@ -32,7 +32,7 @@
 
 - TanStack Start
 - React 19
-- shadcn/ui
+- ui-sdk（交互行为与无障碍，组件可被 Agent 读取和操作）
 - UnoCSS
 - Lucide Icons
 
@@ -63,7 +63,7 @@
 ├── docs         # 文档内容源（Fumadocs MD/MDX）
 ├── packages
 │   ├── contracts # 前后端共享的 Zod schema / 类型契约
-│   └── ui        # shadcn/ui 组件与全局样式
+│   └── ui        # 基于 ui-sdk 的组件与全局样式
 └── .github
     └── workflows # CI / Release
 ```

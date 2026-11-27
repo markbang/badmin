@@ -14,7 +14,7 @@ description: 了解 badmin 的 Monorepo 结构、前后端分层、共享契约�
 ├── docs         # 文档内容源（Fumadocs MD/MDX）
 └── packages
     ├── contracts # 前后端共享 Zod schema / 类型契约
-    └── ui        # shadcn/ui 组件、样式和字体资源
+    └── ui        # 基于 ui-sdk 的组件、样式和字体资源
 ```
 
 ## 前端分层
@@ -92,7 +92,8 @@ description: 了解 badmin 的 Monorepo 结构、前后端分层、共享契约�
 
 - 颜色模式：`light` / `dark` / `system`
 - 品牌色盘：当前内置多套 palette
-- UI 组件：基于 shadcn/ui，样式由 `@repo/ui` 和 UnoCSS 驱动
+- UI 组件：基于 ui-sdk，样式由 `@repo/ui` 和 UnoCSS 驱动
+- Agent：`apps/web/src/lib/agent.ts` 创建 ui-sdk agent bridge 并通过 WebMCP 注册；带 `data-agent-confirm` 的操作（如删除用户）需要人在页面中确认
 
 字体已改为本地静态依赖，不再依赖构建期外网请求。
 
