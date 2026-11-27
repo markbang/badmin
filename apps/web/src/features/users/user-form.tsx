@@ -132,75 +132,66 @@ export function UserForm(props: UserFormProps) {
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <form className="flex flex-col gap-6" onSubmit={submit}>
+        <form noValidate className="flex flex-col gap-6" onSubmit={submit}>
           <FieldGroup>
-            <Field data-invalid={Boolean(fieldErrors.name)}>
-              <FieldLabel htmlFor="user-name">
+            <Field invalid={Boolean(fieldErrors.name)}>
+              <FieldLabel>
                 {t('users.form.name')}
               </FieldLabel>
               <FieldContent>
                 <Input
-                  id="user-name"
                   ref={nameRef}
                   name="name"
                   autoComplete="name"
-                  aria-invalid={Boolean(fieldErrors.name)}
-                  aria-describedby="user-name-error"
                   value={name}
                   disabled={props.disabled}
                   onValueChange={setName}
                 />
-                <FieldError id="user-name-error">{fieldErrors.name}</FieldError>
+                <FieldError>{fieldErrors.name}</FieldError>
               </FieldContent>
             </Field>
 
-            <Field data-invalid={Boolean(fieldErrors.email)}>
-              <FieldLabel htmlFor="user-email">
+            <Field invalid={Boolean(fieldErrors.email)}>
+              <FieldLabel>
                 {t('users.form.email')}
               </FieldLabel>
               <FieldContent>
                 <Input
-                  id="user-email"
                   ref={emailRef}
                   name="email"
                   type="email"
                   autoComplete="email"
                   autoCapitalize="none"
                   spellCheck={false}
-                  aria-invalid={Boolean(fieldErrors.email)}
-                  aria-describedby="user-email-error"
                   disabled={props.disabled}
                   value={email}
                   onValueChange={setEmail}
                 />
-                <FieldError id="user-email-error">
+                <FieldError>
                   {fieldErrors.email}
                 </FieldError>
               </FieldContent>
             </Field>
 
             {!editing ? (
-              <Field data-invalid={Boolean(fieldErrors.password)}>
-                <FieldLabel htmlFor="user-password">
+              <Field invalid={Boolean(fieldErrors.password)}>
+                <FieldLabel>
                   {t('users.form.initialPassword')}
                 </FieldLabel>
                 <FieldContent>
                   <Input
-                    id="user-password"
                     ref={passwordRef}
                     name="password"
                     type="password"
                     autoComplete="new-password"
-                    aria-invalid={Boolean(fieldErrors.password)}
-                    aria-describedby="user-password-help user-password-error"
                     disabled={props.disabled}
                     value={password}
                     onValueChange={setPassword}
                   />
-                  <FieldDescription id="user-password-help">
+                  <FieldDescription>
                     {t('users.form.initialPasswordHint')}
                   </FieldDescription>
-                  <FieldError id="user-password-error">
+                  <FieldError>
                     {fieldErrors.password}
                   </FieldError>
                 </FieldContent>
@@ -232,14 +223,12 @@ export function UserForm(props: UserFormProps) {
               </FieldContent>
             </Field>
 
-            <Field data-invalid={Boolean(fieldErrors.roles)}>
+            <Field invalid={Boolean(fieldErrors.roles)}>
               <FieldLabel id="user-roles-label">
                 {t('users.form.roles')}
               </FieldLabel>
               <FieldContent>
                 <ToggleGroup
-                  aria-describedby="user-roles-help user-roles-error"
-                  aria-invalid={Boolean(fieldErrors.roles)}
                   aria-labelledby="user-roles-label"
                   ref={rolesRef}
                   tabIndex={fieldErrors.roles ? -1 : undefined}
@@ -256,10 +245,10 @@ export function UserForm(props: UserFormProps) {
                     </ToggleGroupItem>
                   ))}
                 </ToggleGroup>
-                <FieldDescription id="user-roles-help">
+                <FieldDescription>
                   {t('users.form.rolesHint')}
                 </FieldDescription>
-                <FieldError id="user-roles-error">
+                <FieldError>
                   {fieldErrors.roles}
                 </FieldError>
               </FieldContent>

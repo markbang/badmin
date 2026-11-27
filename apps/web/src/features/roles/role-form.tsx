@@ -134,85 +134,74 @@ export function RoleForm(props: RoleFormProps) {
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <form className="flex flex-col gap-6" onSubmit={submit}>
+        <form noValidate className="flex flex-col gap-6" onSubmit={submit}>
           <FieldGroup>
-            <Field data-invalid={Boolean(fieldErrors.name)}>
-              <FieldLabel htmlFor="role-name">
+            <Field invalid={Boolean(fieldErrors.name)}>
+              <FieldLabel>
                 {t('roles.form.name')}
               </FieldLabel>
               <FieldContent>
                 <Input
-                  id="role-name"
                   ref={nameRef}
                   name="name"
                   autoComplete="off"
-                  aria-invalid={Boolean(fieldErrors.name)}
-                  aria-describedby="role-name-error"
                   value={name}
                   disabled={props.disabled}
                   onValueChange={setName}
                 />
-                <FieldError id="role-name-error">{fieldErrors.name}</FieldError>
+                <FieldError>{fieldErrors.name}</FieldError>
               </FieldContent>
             </Field>
 
-            <Field data-invalid={Boolean(fieldErrors.slug)}>
-              <FieldLabel htmlFor="role-slug">
+            <Field invalid={Boolean(fieldErrors.slug)}>
+              <FieldLabel>
                 {t('roles.form.slug')}
               </FieldLabel>
               <FieldContent>
                 <Input
-                  id="role-slug"
                   ref={slugRef}
                   name="slug"
                   autoComplete="off"
                   autoCapitalize="none"
                   spellCheck={false}
-                  aria-invalid={Boolean(fieldErrors.slug)}
-                  aria-describedby="role-slug-help role-slug-error"
                   value={slug}
                   disabled={
                     props.disabled || Boolean(props.selectedRole?.isSystem)
                   }
                   onValueChange={setSlug}
                 />
-                <FieldDescription id="role-slug-help">
+                <FieldDescription>
                   {t('roles.form.slugHint')}
                 </FieldDescription>
-                <FieldError id="role-slug-error">{fieldErrors.slug}</FieldError>
+                <FieldError>{fieldErrors.slug}</FieldError>
               </FieldContent>
             </Field>
 
-            <Field data-invalid={Boolean(fieldErrors.description)}>
-              <FieldLabel htmlFor="role-description">
+            <Field invalid={Boolean(fieldErrors.description)}>
+              <FieldLabel>
                 {t('roles.form.descriptionLabel')}
               </FieldLabel>
               <FieldContent>
                 <Textarea
-                  id="role-description"
                   ref={descriptionRef}
                   name="description"
                   autoComplete="off"
-                  aria-invalid={Boolean(fieldErrors.description)}
-                  aria-describedby="role-description-error"
                   disabled={props.disabled}
                   value={description}
                   onValueChange={setDescription}
                 />
-                <FieldError id="role-description-error">
+                <FieldError>
                   {fieldErrors.description}
                 </FieldError>
               </FieldContent>
             </Field>
 
-            <Field data-invalid={Boolean(fieldErrors.permissions)}>
+            <Field invalid={Boolean(fieldErrors.permissions)}>
               <FieldLabel id="role-permissions-label">
                 {t('roles.form.permissions')}
               </FieldLabel>
               <FieldContent>
                 <ToggleGroup
-                  aria-describedby="role-permissions-help role-permissions-error"
-                  aria-invalid={Boolean(fieldErrors.permissions)}
                   aria-labelledby="role-permissions-label"
                   ref={permissionsRef}
                   tabIndex={fieldErrors.permissions ? -1 : undefined}
@@ -232,10 +221,10 @@ export function RoleForm(props: RoleFormProps) {
                     </ToggleGroupItem>
                   ))}
                 </ToggleGroup>
-                <FieldDescription id="role-permissions-help">
+                <FieldDescription>
                   {t('roles.form.permissionsHint')}
                 </FieldDescription>
-                <FieldError id="role-permissions-error">
+                <FieldError>
                   {fieldErrors.permissions}
                 </FieldError>
               </FieldContent>

@@ -103,53 +103,51 @@ export function LoginForm() {
               </CardDescription>
             </CardHeader>
             <CardContent className="w-full">
-              <form className="flex flex-col gap-6" onSubmit={onSubmit}>
+              <form
+                noValidate
+                className="flex flex-col gap-6"
+                onSubmit={onSubmit}
+              >
                 <FieldGroup>
-                  <Field data-invalid={Boolean(fieldErrors.email)}>
-                    <FieldLabel htmlFor="email">{t('login.email')}</FieldLabel>
+                  <Field invalid={Boolean(fieldErrors.email)}>
+                    <FieldLabel>{t('login.email')}</FieldLabel>
                     <FieldContent>
                       <Input
-                        id="email"
                         ref={emailRef}
                         name="email"
                         type="email"
                         autoComplete="username"
                         autoCapitalize="none"
                         spellCheck={false}
-                        aria-invalid={Boolean(fieldErrors.email)}
-                        aria-describedby="login-email-help login-email-error"
                         value={email}
                         onValueChange={setEmail}
                       />
-                      <FieldDescription id="login-email-help">
+                      <FieldDescription>
                         {t('login.emailHint')}
                       </FieldDescription>
-                      <FieldError id="login-email-error">
+                      <FieldError>
                         {fieldErrors.email}
                       </FieldError>
                     </FieldContent>
                   </Field>
 
-                  <Field data-invalid={Boolean(fieldErrors.password)}>
-                    <FieldLabel htmlFor="password">
+                  <Field invalid={Boolean(fieldErrors.password)}>
+                    <FieldLabel>
                       {t('login.password')}
                     </FieldLabel>
                     <FieldContent>
                       <Input
-                        id="password"
                         ref={passwordRef}
                         name="password"
                         type="password"
                         autoComplete="current-password"
-                        aria-invalid={Boolean(fieldErrors.password)}
-                        aria-describedby="login-password-help login-password-error"
                         value={password}
                         onValueChange={setPassword}
                       />
-                      <FieldDescription id="login-password-help">
+                      <FieldDescription>
                         {t('login.passwordHint')}
                       </FieldDescription>
-                      <FieldError id="login-password-error">
+                      <FieldError>
                         {fieldErrors.password}
                       </FieldError>
                     </FieldContent>

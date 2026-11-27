@@ -147,7 +147,6 @@ export function SettingsView() {
                 </FieldLabel>
                 <FieldContent>
                   <ToggleGroup
-                    aria-describedby="settings-palette-help"
                     aria-labelledby="settings-palette-label"
                     type="single"
                     value={theme.palette}
@@ -165,7 +164,7 @@ export function SettingsView() {
                       </ToggleGroupItem>
                     ))}
                   </ToggleGroup>
-                  <FieldDescription id="settings-palette-help">
+                  <FieldDescription>
                     {t(`theme.palette.${theme.palette}.hint` as const)}
                   </FieldDescription>
                 </FieldContent>
@@ -251,6 +250,7 @@ export function SettingsView() {
               </div>
 
               <form
+                noValidate
                 className="settings-summary-card rounded-xl border border-border/70 bg-background p-5"
                 onSubmit={submitPasswordChange}
               >
@@ -264,45 +264,39 @@ export function SettingsView() {
                 </div>
 
                 <FieldGroup>
-                  <Field data-invalid={Boolean(passwordErrors.currentPassword)}>
-                    <FieldLabel htmlFor="current-password">
+                  <Field invalid={Boolean(passwordErrors.currentPassword)}>
+                    <FieldLabel>
                       {t('settings.password.current')}
                     </FieldLabel>
                     <FieldContent>
                       <Input
-                        id="current-password"
                         ref={currentPasswordRef}
                         name="currentPassword"
                         type="password"
                         autoComplete="current-password"
-                        aria-invalid={Boolean(passwordErrors.currentPassword)}
-                        aria-describedby="current-password-error"
                         value={currentPassword}
                         onValueChange={setCurrentPassword}
                       />
-                      <FieldError id="current-password-error">
+                      <FieldError>
                         {passwordErrors.currentPassword}
                       </FieldError>
                     </FieldContent>
                   </Field>
 
-                  <Field data-invalid={Boolean(passwordErrors.nextPassword)}>
-                    <FieldLabel htmlFor="next-password">
+                  <Field invalid={Boolean(passwordErrors.nextPassword)}>
+                    <FieldLabel>
                       {t('settings.password.next')}
                     </FieldLabel>
                     <FieldContent>
                       <Input
-                        id="next-password"
                         ref={nextPasswordRef}
                         name="nextPassword"
                         type="password"
                         autoComplete="new-password"
-                        aria-invalid={Boolean(passwordErrors.nextPassword)}
-                        aria-describedby="next-password-error"
                         value={nextPassword}
                         onValueChange={setNextPassword}
                       />
-                      <FieldError id="next-password-error">
+                      <FieldError>
                         {passwordErrors.nextPassword}
                       </FieldError>
                     </FieldContent>

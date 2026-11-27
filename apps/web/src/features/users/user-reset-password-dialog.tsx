@@ -74,28 +74,25 @@ export function UserResetPasswordDialog(props: UserResetPasswordDialogProps) {
           </DialogDescription>
         </DialogHeader>
 
-        <form className="flex flex-col gap-6" onSubmit={submit}>
+        <form noValidate className="flex flex-col gap-6" onSubmit={submit}>
           <FieldGroup>
-            <Field data-invalid={Boolean(passwordError)}>
-              <FieldLabel htmlFor="reset-password">
+            <Field invalid={Boolean(passwordError)}>
+              <FieldLabel>
                 {t('users.resetDialog.newPassword')}
               </FieldLabel>
               <FieldContent>
                 <Input
-                  id="reset-password"
                   ref={passwordRef}
                   name="nextPassword"
                   type="password"
                   autoComplete="new-password"
-                  aria-describedby="reset-password-help reset-password-error"
-                  aria-invalid={Boolean(passwordError)}
                   value={nextPassword}
                   onValueChange={setNextPassword}
                 />
-                <FieldDescription id="reset-password-help">
+                <FieldDescription>
                   {t('users.resetDialog.newPasswordHint')}
                 </FieldDescription>
-                <FieldError id="reset-password-error">
+                <FieldError>
                   {passwordError}
                 </FieldError>
               </FieldContent>
