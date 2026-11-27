@@ -3,9 +3,10 @@ import {
   useContext,
   useEffect,
   useMemo,
-  useState,
   type ReactNode,
 } from 'react'
+import { createLocalStorage, createPreference } from '@ui-sdk/core'
+import { usePreference } from '@ui-sdk/react/preferences'
 
 export const THEME_STORAGE_KEY = 'badmin.theme.mode'
 export const PALETTE_STORAGE_KEY = 'badmin.theme.palette'
@@ -62,24 +63,25 @@ function applyTheme(mode: ThemeMode, palette: ThemePalette) {
 
 export const THEME_SCRIPT = `(function(){const modeKey='${THEME_STORAGE_KEY}';const paletteKey='${PALETTE_STORAGE_KEY}';const root=document.documentElement;const mode=(localStorage.getItem(modeKey)||'system');const palette=(localStorage.getItem(paletteKey)||'default');const resolved=mode==='system'?(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):mode;root.classList.toggle('dark',resolved==='dark');if(palette==='default'){root.removeAttribute('data-palette')}else{root.setAttribute('data-palette',palette)}})();`
 
+const modePreference = createPreference<ThemeMode>({
+  values: themeOptions.map((option) => option.value),
+  defaultValue: 'system',
+  attribute: 'data-theme-mode',
+  storage: createLocalStorage(THEME_STORAGE_KEY),
+})
+
+const palettePreference = createPreference<ThemePalette>({
+  values: paletteOptions.map((option) => option.value),
+  defaultValue: 'default',
+  attribute: 'data-palette',
+  storage: createLocalStorage(PALETTE_STORAGE_KEY),
+})
+
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [mode, setMode] = useState<ThemeMode>('system')
-  const [palette, setPalette] = useState<ThemePalette>('default')
+  const { value: mode } = usePreference(modePreference)
+  const { value: palette } = usePreference(palettePreference)
 
   useEffect(() => {
-    const nextMode = (localStorage.getItem(THEME_STORAGE_KEY) as ThemeMode | null) ?? 'system'
-    const nextPalette =
-      (localStorage.getItem(PALETTE_STORAGE_KEY) as ThemePalette | null) ??
-      'default'
-
-    setMode(nextMode)
-    setPalette(nextPalette)
-    applyTheme(nextMode, nextPalette)
-  }, [])
-
-  useEffect(() => {
-    localStorage.setItem(THEME_STORAGE_KEY, mode)
-    localStorage.setItem(PALETTE_STORAGE_KEY, palette)
     applyTheme(mode, palette)
 
     const media = window.matchMedia('(prefers-color-scheme: dark)')
@@ -97,8 +99,8 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
         typeof window === 'undefined'
           ? 'light'
           : resolveMode(mode),
-      setMode,
-      setPalette,
+      setMode: (next) => modePreference.set(next),
+      setPalette: (next) => palettePreference.set(next),
     }),
     [mode, palette],
   )

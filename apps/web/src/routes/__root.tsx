@@ -1,4 +1,9 @@
-import { HeadContent, Scripts, createRootRoute } from '@tanstack/react-router'
+import {
+  HeadContent,
+  ScriptOnce,
+  Scripts,
+  createRootRoute,
+} from '@tanstack/react-router'
 import { Toaster } from 'sonner'
 import '@unocss/reset/tailwind.css'
 import { AuthProvider } from '@/lib/auth'
@@ -60,8 +65,8 @@ function RootDocument({ children }: { children: React.ReactNode }) {
   return (
     <html lang="zh-CN" suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
-        <script dangerouslySetInnerHTML={{ __html: LOCALE_SCRIPT }} />
+        <ScriptOnce>{THEME_SCRIPT}</ScriptOnce>
+        <ScriptOnce>{LOCALE_SCRIPT}</ScriptOnce>
         <HeadContent />
       </head>
       <body>
