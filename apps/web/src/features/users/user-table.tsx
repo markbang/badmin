@@ -6,7 +6,6 @@ import type {
   UserListQuery,
 } from '@repo/contracts'
 import { Badge } from '@repo/ui/components/badge'
-import { Button } from '@repo/ui/components/button'
 import {
   Card,
   CardContent,
@@ -16,14 +15,12 @@ import {
 } from '@repo/ui/components/card'
 import { Checkbox, CheckboxGroup } from '@repo/ui/components/checkbox'
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@repo/ui/components/dropdown-menu'
+  Menu,
+  MenuContent,
+  MenuItem,
+  MenuSeparator,
+  MenuTrigger,
+} from '@repo/ui/components/menu'
 import {
   Empty,
   EmptyDescription,
@@ -283,46 +280,34 @@ export function UserTable(props: UserTableProps) {
                 <span className="font-mono text-sm text-muted-foreground tabular-nums">
                   {t('users.table.selected', { count: selectedCount })}
                 </span>
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      disabled={selectedCount === 0 || pendingAction !== null}
+                <Menu>
+                  <MenuTrigger
+                    variant="outline"
+                    disabled={selectedCount === 0 || pendingAction !== null}
+                  >
+                    {t('users.table.bulkActions')}
+                  </MenuTrigger>
+                  <MenuContent>
+                    <MenuItem onSelect={() => void runBatchAction('activate')}>
+                      {t('users.table.bulkActivate')}
+                    </MenuItem>
+                    <MenuItem onSelect={() => void runBatchAction('disable')}>
+                      {t('users.table.bulkDisable')}
+                    </MenuItem>
+                    <MenuItem
+                      onSelect={() => void runBatchAction('revoke-sessions')}
                     >
-                      {t('users.table.bulkActions')}
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end">
-                    <DropdownMenuLabel>
-                      {t('users.table.bulkManage')}
-                    </DropdownMenuLabel>
-                    <DropdownMenuGroup>
-                      <DropdownMenuItem
-                        onSelect={() => void runBatchAction('activate')}
-                      >
-                        {t('users.table.bulkActivate')}
-                      </DropdownMenuItem>
-                      <DropdownMenuItem
-                        onSelect={() => void runBatchAction('disable')}
-                      >
-                        {t('users.table.bulkDisable')}
-                      </DropdownMenuItem>
-                      <DropdownMenuItem
-                        onSelect={() => void runBatchAction('revoke-sessions')}
-                      >
-                        {t('users.table.bulkRevoke')}
-                      </DropdownMenuItem>
-                    </DropdownMenuGroup>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem
-                      className="text-destructive focus:text-destructive"
+                      {t('users.table.bulkRevoke')}
+                    </MenuItem>
+                    <MenuSeparator />
+                    <MenuItem
+                      destructive
                       onSelect={() => void runBatchAction('delete')}
                     >
                       {t('users.table.bulkDelete')}
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
+                    </MenuItem>
+                  </MenuContent>
+                </Menu>
               </div>
             ) : null}
           </div>
@@ -418,45 +403,36 @@ export function UserTable(props: UserTableProps) {
                         </TableCell>
                         <TableCell className="text-right">
                           {props.canWrite ? (
-                            <DropdownMenu>
-                              <DropdownMenuTrigger asChild>
-                                <Button
-                                  type="button"
-                                  size="icon-sm"
-                                  variant="ghost"
-                                  aria-label={t('users.table.openMenu')}
+                            <Menu>
+                              <MenuTrigger
+                                size="icon-sm"
+                                aria-label={t('users.table.openMenu', {
+                                  name: item.name,
+                                })}
+                              >
+                                <MoreHorizontal aria-hidden="true" />
+                              </MenuTrigger>
+                              <MenuContent>
+                                <MenuItem onSelect={() => props.onEdit(item)}>
+                                  {t('users.table.edit')}
+                                </MenuItem>
+                                <MenuItem onSelect={() => setResetUser(item)}>
+                                  {t('users.table.resetPassword')}
+                                </MenuItem>
+                                <MenuItem
+                                  onSelect={() => void revokeSessions(item)}
                                 >
-                                  <MoreHorizontal aria-hidden="true" />
-                                </Button>
-                              </DropdownMenuTrigger>
-                              <DropdownMenuContent align="end">
-                                <DropdownMenuLabel>{item.name}</DropdownMenuLabel>
-                                <DropdownMenuGroup>
-                                  <DropdownMenuItem
-                                    onSelect={() => props.onEdit(item)}
-                                  >
-                                    {t('users.table.edit')}
-                                  </DropdownMenuItem>
-                                  <DropdownMenuItem
-                                    onSelect={() => setResetUser(item)}
-                                  >
-                                    {t('users.table.resetPassword')}
-                                  </DropdownMenuItem>
-                                  <DropdownMenuItem
-                                    onSelect={() => void revokeSessions(item)}
-                                  >
-                                    {t('users.table.revokeSessions')}
-                                  </DropdownMenuItem>
-                                </DropdownMenuGroup>
-                                <DropdownMenuSeparator />
-                                <DropdownMenuItem
-                                  className="text-destructive focus:text-destructive"
+                                  {t('users.table.revokeSessions')}
+                                </MenuItem>
+                                <MenuSeparator />
+                                <MenuItem
+                                  destructive
                                   onSelect={() => setDeleteUser(item)}
                                 >
                                   {t('users.table.delete')}
-                                </DropdownMenuItem>
-                              </DropdownMenuContent>
-                            </DropdownMenu>
+                                </MenuItem>
+                              </MenuContent>
+                            </Menu>
                           ) : (
                             <span className="text-sm text-muted-foreground">
                               {t('common.readOnly')}

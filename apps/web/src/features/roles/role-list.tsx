@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import type { Pagination, RoleDetail, RoleListQuery } from '@repo/contracts'
 import { Badge } from '@repo/ui/components/badge'
-import { Button } from '@repo/ui/components/button'
 import {
   Card,
   CardContent,
@@ -10,14 +9,12 @@ import {
   CardTitle,
 } from '@repo/ui/components/card'
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@repo/ui/components/dropdown-menu'
+  Menu,
+  MenuContent,
+  MenuItem,
+  MenuSeparator,
+  MenuTrigger,
+} from '@repo/ui/components/menu'
 import {
   Empty,
   EmptyDescription,
@@ -253,32 +250,23 @@ export function RoleList(props: RoleListProps) {
                       </TableCell>
                       <TableCell className="text-right">
                         {props.canWrite ? (
-                          <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                              <Button
-                                type="button"
-                                size="icon-sm"
-                                variant="ghost"
-                                aria-label={t('roles.list.openMenu')}
-                              >
-                                <MoreHorizontal aria-hidden="true" />
-                              </Button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent align="end">
-                              <DropdownMenuLabel>
-                                {formatRoleName(locale, item)}
-                              </DropdownMenuLabel>
-                              <DropdownMenuGroup>
-                                <DropdownMenuItem
-                                  onSelect={() => props.onEdit(item)}
-                                >
-                                  {t('roles.list.edit')}
-                                </DropdownMenuItem>
-                              </DropdownMenuGroup>
-                              <DropdownMenuSeparator />
-                              <DropdownMenuItem
+                          <Menu>
+                            <MenuTrigger
+                              size="icon-sm"
+                              aria-label={t('roles.list.openMenu', {
+                                name: formatRoleName(locale, item),
+                              })}
+                            >
+                              <MoreHorizontal aria-hidden="true" />
+                            </MenuTrigger>
+                            <MenuContent>
+                              <MenuItem onSelect={() => props.onEdit(item)}>
+                                {t('roles.list.edit')}
+                              </MenuItem>
+                              <MenuSeparator />
+                              <MenuItem
+                                destructive
                                 disabled={item.isSystem || item.memberCount > 0}
-                                className="text-destructive focus:text-destructive"
                                 onSelect={() => setDeleteRole(item)}
                               >
                                 {item.isSystem
@@ -286,9 +274,9 @@ export function RoleList(props: RoleListProps) {
                                   : item.memberCount > 0
                                     ? t('roles.list.deleteMembersDisabled')
                                     : t('roles.list.delete')}
-                              </DropdownMenuItem>
-                            </DropdownMenuContent>
-                          </DropdownMenu>
+                              </MenuItem>
+                            </MenuContent>
+                          </Menu>
                         ) : (
                           <span className="text-sm text-muted-foreground">
                             {t('common.readOnly')}
