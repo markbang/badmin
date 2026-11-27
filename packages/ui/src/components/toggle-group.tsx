@@ -1,72 +1,36 @@
-"use client"
-
-import * as React from "react"
-import { ToggleGroup as ToggleGroupPrimitive } from "radix-ui"
+import {
+  ToggleGroup as ToggleGroupPrimitive,
+  Toggle as TogglePrimitive,
+  createToggleGroupController,
+} from "@ui-sdk/react/toggle"
 
 import { cn } from "@repo/ui/lib/utils"
-import { toggleVariants } from "@repo/ui/components/toggle"
-import type { VariantProps } from "class-variance-authority"
+import type * as React from "react"
 
-const ToggleGroupContext = React.createContext<VariantProps<typeof toggleVariants>>({
-  size: "default",
-  variant: "default",
-})
-
-const gapClassMap = {
-  0: "gap-0",
-  1: "gap-1",
-  2: "gap-2",
-  3: "gap-3",
-} as const
-
-function ToggleGroup({
+function ToggleGroup<T extends string = string>({
   className,
-  variant,
-  size,
-  spacing = 2,
-  orientation = "horizontal",
-  children,
   ...props
-}: React.ComponentProps<typeof ToggleGroupPrimitive.Root> &
-  VariantProps<typeof toggleVariants> & {
-    spacing?: 0 | 1 | 2 | 3
-    orientation?: "horizontal" | "vertical"
-  }) {
+}: Omit<React.ComponentProps<typeof ToggleGroupPrimitive<T>>, "className"> & {
+  className?: string
+}) {
   return (
-    <ToggleGroupPrimitive.Root
-      data-slot="toggle-group"
-      className={cn(
-        "flex w-fit flex-wrap items-center rounded-lg",
-        orientation === "vertical" && "flex-col items-stretch",
-        gapClassMap[spacing],
-        className
-      )}
+    <ToggleGroupPrimitive<T>
+      className={cn("flex w-fit flex-wrap items-center gap-2", className)}
       {...props}
-    >
-      <ToggleGroupContext.Provider value={{ variant, size }}>
-        {children}
-      </ToggleGroupContext.Provider>
-    </ToggleGroupPrimitive.Root>
+    />
   )
 }
 
 function ToggleGroupItem({
   className,
-  variant = "default",
-  size = "default",
   ...props
-}: React.ComponentProps<typeof ToggleGroupPrimitive.Item> &
-  VariantProps<typeof toggleVariants>) {
-  const context = React.useContext(ToggleGroupContext)
-
+}: Omit<React.ComponentProps<typeof TogglePrimitive>, "className"> & {
+  className?: string
+}) {
   return (
-    <ToggleGroupPrimitive.Item
-      data-slot="toggle-group-item"
+    <TogglePrimitive
       className={cn(
-        toggleVariants({
-          variant: context.variant || variant,
-          size: context.size || size,
-        }),
+        "inline-flex h-8 min-w-8 items-center justify-center gap-1 rounded-lg border border-input bg-transparent px-2.5 text-sm font-medium whitespace-nowrap transition-colors outline-none hover:bg-muted focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[pressed]:border-foreground/20 data-[pressed]:bg-muted data-[pressed]:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className
       )}
       {...props}
@@ -74,4 +38,4 @@ function ToggleGroupItem({
   )
 }
 
-export { ToggleGroup, ToggleGroupItem }
+export { ToggleGroup, ToggleGroupItem, createToggleGroupController }

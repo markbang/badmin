@@ -16,7 +16,10 @@ import {
   TabsList,
   TabsTrigger,
 } from '@repo/ui/components/tabs'
-import { ToggleGroup, ToggleGroupItem } from '@repo/ui/components/toggle-group'
+import {
+  SegmentedControl,
+  SegmentedControlItem,
+} from '@repo/ui/components/segmented-control'
 import { LocaleSwitcher } from '@/components/locale-switcher'
 import { PageHeading } from '@/components/page-heading'
 import { ApiError, api } from '@/lib/api'
@@ -118,52 +121,44 @@ export function SettingsView() {
 
             <FieldGroup>
               <Field>
-                <FieldLabel id="settings-mode-label">
-                  {t('settings.appearance.mode')}
-                </FieldLabel>
+                <FieldLabel>{t('settings.appearance.mode')}</FieldLabel>
                 <FieldContent>
-                  <ToggleGroup
-                    aria-labelledby="settings-mode-label"
-                    type="single"
+                  <SegmentedControl
                     value={theme.mode}
                     onValueChange={(value) =>
-                      value ? theme.setMode(value as typeof theme.mode) : null
+                      value ? theme.setMode(value) : null
                     }
-                    variant="outline"
-                    spacing={2}
                   >
                     {themeOptions.map((option) => (
-                      <ToggleGroupItem key={option.value} value={option.value}>
+                      <SegmentedControlItem
+                        key={option.value}
+                        value={option.value}
+                      >
                         {t(`theme.mode.${option.value}` as const)}
-                      </ToggleGroupItem>
+                      </SegmentedControlItem>
                     ))}
-                  </ToggleGroup>
+                  </SegmentedControl>
                 </FieldContent>
               </Field>
 
               <Field>
-                <FieldLabel id="settings-palette-label">
-                  {t('settings.appearance.palette')}
-                </FieldLabel>
+                <FieldLabel>{t('settings.appearance.palette')}</FieldLabel>
                 <FieldContent>
-                  <ToggleGroup
-                    aria-labelledby="settings-palette-label"
-                    type="single"
+                  <SegmentedControl
                     value={theme.palette}
                     onValueChange={(value) =>
-                      value
-                        ? theme.setPalette(value as typeof theme.palette)
-                        : null
+                      value ? theme.setPalette(value) : null
                     }
-                    variant="outline"
-                    className="flex w-full flex-wrap gap-2"
                   >
                     {paletteOptions.map((option) => (
-                      <ToggleGroupItem key={option.value} value={option.value}>
+                      <SegmentedControlItem
+                        key={option.value}
+                        value={option.value}
+                      >
                         {t(`theme.palette.${option.value}.label` as const)}
-                      </ToggleGroupItem>
+                      </SegmentedControlItem>
                     ))}
-                  </ToggleGroup>
+                  </SegmentedControl>
                   <FieldDescription>
                     {t(`theme.palette.${theme.palette}.hint` as const)}
                   </FieldDescription>

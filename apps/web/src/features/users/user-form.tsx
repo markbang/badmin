@@ -22,7 +22,15 @@ import {
   FieldLabel,
 } from '@repo/ui/components/field'
 import { Input } from '@repo/ui/components/input'
-import { ToggleGroup, ToggleGroupItem } from '@repo/ui/components/toggle-group'
+import {
+  SegmentedControl,
+  SegmentedControlItem,
+} from '@repo/ui/components/segmented-control'
+import {
+  ToggleGroup,
+  ToggleGroupItem,
+  createToggleGroupController,
+} from '@repo/ui/components/toggle-group'
 import { formatRoleName, useI18n } from '@/lib/i18n'
 
 interface UserFormProps {
@@ -50,7 +58,7 @@ export function UserForm(props: UserFormProps) {
   const nameRef = useRef<HTMLInputElement>(null)
   const emailRef = useRef<HTMLInputElement>(null)
   const passwordRef = useRef<HTMLInputElement>(null)
-  const rolesRef = useRef<HTMLDivElement>(null)
+  const [rolesController] = useState(createToggleGroupController<string>)
 
   useEffect(() => {
     if (!props.selectedUser) {
@@ -99,7 +107,7 @@ export function UserForm(props: UserFormProps) {
       } else if (nextErrors.password) {
         passwordRef.current?.focus()
       } else if (nextErrors.roles) {
-        rolesRef.current?.focus()
+        rolesController.focus()
       }
 
       return
@@ -199,27 +207,19 @@ export function UserForm(props: UserFormProps) {
             ) : null}
 
             <Field>
-              <FieldLabel id="user-status-label">
-                {t('users.form.status')}
-              </FieldLabel>
+              <FieldLabel>{t('users.form.status')}</FieldLabel>
               <FieldContent>
-                <ToggleGroup
-                  aria-labelledby="user-status-label"
-                  type="single"
+                <SegmentedControl
                   value={status}
                   disabled={props.disabled}
-                  onValueChange={(value) =>
-                    value ? setStatus(value as 'active' | 'disabled') : null
-                  }
-                  variant="outline"
-                  spacing={2}
+                  onValueChange={(value) => (value ? setStatus(value) : null)}
                 >
                   {(['active', 'disabled'] as const).map((option) => (
-                    <ToggleGroupItem key={option} value={option}>
+                    <SegmentedControlItem key={option} value={option}>
                       {t(`users.status.${option}` as const)}
-                    </ToggleGroupItem>
+                    </SegmentedControlItem>
                   ))}
-                </ToggleGroup>
+                </SegmentedControl>
               </FieldContent>
             </Field>
 
@@ -230,13 +230,11 @@ export function UserForm(props: UserFormProps) {
               <FieldContent>
                 <ToggleGroup
                   aria-labelledby="user-roles-label"
-                  ref={rolesRef}
-                  tabIndex={fieldErrors.roles ? -1 : undefined}
-                  type="multiple"
+                  controller={rolesController}
+                  multiple
                   value={roleIds}
                   disabled={props.disabled}
                   onValueChange={setRoleIds}
-                  variant="outline"
                   className="flex w-full flex-wrap gap-2"
                 >
                   {props.roles.map((role) => (

@@ -23,7 +23,11 @@ import {
 } from '@repo/ui/components/field'
 import { Input } from '@repo/ui/components/input'
 import { Textarea } from '@repo/ui/components/textarea'
-import { ToggleGroup, ToggleGroupItem } from '@repo/ui/components/toggle-group'
+import {
+  ToggleGroup,
+  ToggleGroupItem,
+  createToggleGroupController,
+} from '@repo/ui/components/toggle-group'
 import { formatPermissionLabel, useI18n } from '@/lib/i18n'
 
 interface RoleFormProps {
@@ -50,7 +54,7 @@ export function RoleForm(props: RoleFormProps) {
   const nameRef = useRef<HTMLInputElement>(null)
   const slugRef = useRef<HTMLInputElement>(null)
   const descriptionRef = useRef<HTMLTextAreaElement>(null)
-  const permissionsRef = useRef<HTMLDivElement>(null)
+  const [permissionsController] = useState(createToggleGroupController<string>)
 
   useEffect(() => {
     if (!props.selectedRole) {
@@ -100,7 +104,7 @@ export function RoleForm(props: RoleFormProps) {
       } else if (nextErrors.description) {
         descriptionRef.current?.focus()
       } else if (nextErrors.permissions) {
-        permissionsRef.current?.focus()
+        permissionsController.focus()
       }
 
       return
@@ -203,13 +207,11 @@ export function RoleForm(props: RoleFormProps) {
               <FieldContent>
                 <ToggleGroup
                   aria-labelledby="role-permissions-label"
-                  ref={permissionsRef}
-                  tabIndex={fieldErrors.permissions ? -1 : undefined}
-                  type="multiple"
+                  controller={permissionsController}
+                  multiple
                   value={permissionKeys}
                   disabled={props.disabled}
                   onValueChange={setPermissionKeys}
-                  variant="outline"
                   className="flex w-full flex-wrap gap-2"
                 >
                   {props.permissions.map((permission) => (
