@@ -23,6 +23,40 @@ const user: UserDetail = {
   lastLoginAt: null,
 }
 
+function createService() {
+  const userRepository = {
+    listUsers: vi.fn(),
+    listRecentUsers: vi.fn(),
+    countActiveUsers: vi.fn(),
+    countTotalUsers: vi.fn(),
+    findUserById: vi.fn().mockResolvedValue(user),
+    findUserByEmail: vi.fn().mockResolvedValue(null),
+    createUser: vi.fn(),
+    deleteUser: vi.fn(),
+    revokeSessions: vi.fn(),
+    setUserStatus: vi.fn(),
+    updateUser: vi.fn().mockResolvedValue(user),
+    updatePassword: vi.fn(),
+  }
+  const service = createUserService({
+    userRepository,
+    roleRepository: {
+      countRoles: vi.fn(),
+      listRoles: vi.fn(),
+      listPermissionDefinitions: vi.fn(),
+      findRoleById: vi.fn(),
+      findRoleBySlug: vi.fn(),
+      findRolesByIds: vi.fn().mockResolvedValue([{ id: role.id, name: role.name, slug: role.slug }]),
+      createRole: vi.fn(),
+      deleteRole: vi.fn(),
+      updateRole: vi.fn(),
+    },
+    hashPassword: vi.fn(),
+  })
+
+  return { service, userRepository }
+}
+
 describe('createUserService', () => {
   it('rejects duplicated emails on create', async () => {
     const service = createUserService({
@@ -65,5 +99,46 @@ describe('createUserService', () => {
     ).rejects.toMatchObject({
       status: 409,
     })
+  })
+
+  it('refuses to delete or disable the signed-in user', async () => {
+    const { service, userRepository } = createService()
+    const forbidden = { status: 403 }
+
+    await expect(service.deleteUser(user.id, user.id)).rejects.toMatchObject(forbidden)
+    await expect(
+      service.batchAction({ action: 'delete', userIds: [user.id] }, user.id),
+    ).rejects.toMatchObject(forbidden)
+    await expect(
+      service.batchAction({ action: 'disable', userIds: [user.id] }, user.id),
+    ).rejects.toMatchObject(forbidden)
+    await expect(
+      service.updateUser(
+        user.id,
+        { email: user.email, name: user.name, roleIds: [role.id], status: 'disabled' },
+        user.id,
+      ),
+    ).rejects.toMatchObject(forbidden)
+
+    expect(userRepository.deleteUser).not.toHaveBeenCalled()
+    expect(userRepository.setUserStatus).not.toHaveBeenCalled()
+    expect(userRepository.updateUser).not.toHaveBeenCalled()
+  })
+
+  it('still lets the signed-in user update their own profile or act on others', async () => {
+    const { service, userRepository } = createService()
+    const otherId = '66666666-6666-4666-8666-666666666666'
+
+    await service.updateUser(
+      user.id,
+      { email: user.email, name: 'Renamed', roleIds: [role.id], status: 'active' },
+      user.id,
+    )
+    await service.deleteUser(user.id, otherId)
+    await service.batchAction({ action: 'revoke-sessions', userIds: [user.id] }, user.id)
+
+    expect(userRepository.updateUser).toHaveBeenCalled()
+    expect(userRepository.deleteUser).toHaveBeenCalledWith(user.id)
+    expect(userRepository.revokeSessions).toHaveBeenCalledWith(user.id)
   })
 })

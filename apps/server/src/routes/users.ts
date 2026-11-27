@@ -42,6 +42,7 @@ export function createUserRoutes(options: UserRouteOptions) {
     c.json(
       await options.userService.batchAction(
         await parseJson(c.req.raw, userBatchActionInputSchema),
+        c.get('sessionUser').id,
       ),
     ),
   )
@@ -50,6 +51,7 @@ export function createUserRoutes(options: UserRouteOptions) {
       await options.userService.updateUser(
         c.req.param('userId'),
         await parseJson(c.req.raw, updateUserInputSchema),
+        c.get('sessionUser').id,
       ),
     ),
   )
@@ -65,7 +67,12 @@ export function createUserRoutes(options: UserRouteOptions) {
     c.json(await options.userService.revokeSessions(c.req.param('userId'))),
   )
   router.delete('/:userId', requirePermission('users:write'), async (c) =>
-    c.json(await options.userService.deleteUser(c.req.param('userId'))),
+    c.json(
+      await options.userService.deleteUser(
+        c.req.param('userId'),
+        c.get('sessionUser').id,
+      ),
+    ),
   )
 
   return router

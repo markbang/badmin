@@ -56,6 +56,12 @@ async function assertUsersExist(
   throw new LocalizedHTTPException(404, 'users.missingUsers')
 }
 
+function assertNotSelf(actorId: string, userIds: string[]) {
+  if (userIds.includes(actorId)) {
+    throw new LocalizedHTTPException(403, 'users.cannotRemoveSelf')
+  }
+}
+
 function createMutationResult(affected: number): MutationResult {
   return {
     affected,
@@ -110,7 +116,15 @@ export function createUserService(options: UserServiceOptions) {
       })
     },
 
-    async updateUser(userId: string, input: UpdateUserInput): Promise<UserDetail> {
+    async updateUser(
+      userId: string,
+      input: UpdateUserInput,
+      actorId: string,
+    ): Promise<UserDetail> {
+      if (input.status === 'disabled') {
+        assertNotSelf(actorId, [userId])
+      }
+
       const current = await options.userRepository.findUserById(userId)
 
       if (!current) {
@@ -157,14 +171,22 @@ export function createUserService(options: UserServiceOptions) {
       return createMutationResult(1)
     },
 
-    async deleteUser(userId: string): Promise<MutationResult> {
+    async deleteUser(userId: string, actorId: string): Promise<MutationResult> {
+      assertNotSelf(actorId, [userId])
       await assertUserExists(options.userRepository, userId)
       await options.userRepository.deleteUser(userId)
       return createMutationResult(1)
     },
 
-    async batchAction(input: UserBatchActionInput): Promise<MutationResult> {
+    async batchAction(
+      input: UserBatchActionInput,
+      actorId: string,
+    ): Promise<MutationResult> {
       const userIds = [...new Set(input.userIds)]
+
+      if (input.action === 'delete' || input.action === 'disable') {
+        assertNotSelf(actorId, userIds)
+      }
 
       await assertUsersExist(options.userRepository, userIds)
       await runBatchAction(options.userRepository, {
