@@ -56,7 +56,11 @@ function createRequestUrl(
   path: string,
   query: RequestOptions<unknown>['query'],
 ) {
-  const url = new URL(`${clientEnv.VITE_API_BASE_URL}${path}`)
+  const base = clientEnv.VITE_API_BASE_URL
+  const url = new URL(
+    `${base}${path}`,
+    base.startsWith('/') ? window.location.origin : undefined,
+  )
 
   if (!query) {
     return url.toString()

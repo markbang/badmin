@@ -170,6 +170,8 @@ SEED_ADMIN_PASSWORD=ChangeMe123!
 VITE_API_BASE_URL=http://localhost:4000
 ```
 
+也可以写成 `/api`：开发时由 Vite 代理到 `http://localhost:4000`，前端与接口同源，任意主机名都能访问。
+
 ## 数据库说明
 
 - 默认数据库为 SQLite
