@@ -60,7 +60,9 @@ function PaginationLink({
 function PaginationPrevious({
   children = "Previous",
   ...props
-}: React.ComponentProps<typeof PaginationLink>) {
+}: Omit<React.ComponentProps<typeof PaginationLink>, "children"> & {
+  children?: React.ReactNode
+}) {
   return (
     <PaginationLink
       aria-label="Previous page"
@@ -77,7 +79,9 @@ function PaginationPrevious({
 function PaginationNext({
   children = "Next",
   ...props
-}: React.ComponentProps<typeof PaginationLink>) {
+}: Omit<React.ComponentProps<typeof PaginationLink>, "children"> & {
+  children?: React.ReactNode
+}) {
   return (
     <PaginationLink
       aria-label="Next page"

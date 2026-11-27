@@ -8,7 +8,7 @@ import {
 } from 'lucide-react'
 import type { SessionUser } from '@repo/contracts'
 import { Avatar, AvatarFallback } from '@repo/ui/components/avatar'
-import { Button } from '@repo/ui/components/button'
+import { Button, buttonVariants } from '@repo/ui/components/button'
 import { Logo } from '@repo/ui/components/logo'
 import { Separator } from '@repo/ui/components/separator'
 import { cn } from '@repo/ui/lib/utils'
@@ -128,11 +128,13 @@ export function NavigationContent({
           const Icon = item.icon
 
           return (
-            <Button
+            <Link
               key={item.to}
-              asChild
-              variant={active ? 'secondary' : 'ghost'}
+              to={item.to}
+              aria-current={active ? 'page' : undefined}
+              onClick={onNavigate}
               className={cn(
+                buttonVariants({ variant: active ? 'secondary' : 'ghost' }),
                 'h-11 justify-start rounded-xl px-4 text-left text-sm',
                 active &&
                   'bg-sidebar-foreground text-sidebar shadow-halo hover:bg-sidebar-foreground',
@@ -140,15 +142,9 @@ export function NavigationContent({
                   'text-sidebar-foreground/76 hover:bg-sidebar-foreground/10 hover:text-sidebar-foreground',
               )}
             >
-              <Link
-                to={item.to}
-                aria-current={active ? 'page' : undefined}
-                onClick={onNavigate}
-              >
-                <Icon aria-hidden="true" data-icon="inline-start" />
-                {t(item.labelKey)}
-              </Link>
-            </Button>
+              <Icon aria-hidden="true" data-icon="inline-start" />
+              {t(item.labelKey)}
+            </Link>
           )
         })}
       </nav>
