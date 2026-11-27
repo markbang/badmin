@@ -38,10 +38,8 @@ import { Input } from '@repo/ui/components/input'
 import {
   Select,
   SelectContent,
-  SelectGroup,
   SelectItem,
   SelectTrigger,
-  SelectValue,
 } from '@repo/ui/components/select'
 import {
   Table,
@@ -82,6 +80,12 @@ export function RoleList(props: RoleListProps) {
   const { locale, t } = useI18n()
   const [deleteRole, setDeleteRole] = useState<RoleDetail | null>(null)
   const [deleting, setDeleting] = useState(false)
+
+  const typeOptions = [
+    { value: 'all' as const, label: t('roles.list.filterAll') },
+    { value: 'system' as const, label: t('roles.list.filterSystem') },
+    { value: 'custom' as const, label: t('roles.list.filterCustom') },
+  ]
 
   async function confirmDelete() {
     if (!deleteRole) {
@@ -151,34 +155,26 @@ export function RoleList(props: RoleListProps) {
             </label>
 
             <Select
+              items={typeOptions}
               value={props.query.type}
               onValueChange={(value) =>
-                props.onQueryChange(
-                  nextQuery(props.query, {
-                    page: 1,
-                    type: value as RoleListQuery['type'],
-                  }),
-                )
+                value
+                  ? props.onQueryChange(
+                      nextQuery(props.query, { page: 1, type: value }),
+                    )
+                  : null
               }
             >
               <SelectTrigger
                 aria-label={t('roles.list.typeFilter')}
                 className="h-10 w-full rounded-lg md:w-44"
-              >
-                <SelectValue placeholder={t('roles.list.filterAll')} />
-              </SelectTrigger>
+              />
               <SelectContent>
-                <SelectGroup>
-                  <SelectItem value="all">
-                    {t('roles.list.filterAll')}
+                {typeOptions.map((option) => (
+                  <SelectItem key={option.value} value={option.value}>
+                    {option.label}
                   </SelectItem>
-                  <SelectItem value="system">
-                    {t('roles.list.filterSystem')}
-                  </SelectItem>
-                  <SelectItem value="custom">
-                    {t('roles.list.filterCustom')}
-                  </SelectItem>
-                </SelectGroup>
+                ))}
               </SelectContent>
             </Select>
           </div>

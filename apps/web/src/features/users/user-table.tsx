@@ -44,10 +44,8 @@ import { Input } from '@repo/ui/components/input'
 import {
   Select,
   SelectContent,
-  SelectGroup,
   SelectItem,
   SelectTrigger,
-  SelectValue,
 } from '@repo/ui/components/select'
 import {
   Table,
@@ -193,6 +191,11 @@ export function UserTable(props: UserTableProps) {
     }
   }
 
+  const statusOptions = [
+    { value: 'all' as const, label: t('users.filter.all') },
+    { value: 'active' as const, label: t('users.filter.activeOnly') },
+    { value: 'disabled' as const, label: t('users.filter.disabledOnly') },
+  ]
   const currentPageIds = props.items.map((item) => item.id)
   const selectedCount = selectedIds.length
 
@@ -251,32 +254,26 @@ export function UserTable(props: UserTableProps) {
               </label>
 
               <Select
+                items={statusOptions}
                 value={props.query.status}
                 onValueChange={(value) =>
-                  props.onQueryChange(
-                    nextQuery(props.query, {
-                      page: 1,
-                      status: value as UserListQuery['status'],
-                    }),
-                  )
+                  value
+                    ? props.onQueryChange(
+                        nextQuery(props.query, { page: 1, status: value }),
+                      )
+                    : null
                 }
               >
                 <SelectTrigger
                   aria-label={t('users.filter.status')}
                   className="h-10 w-full rounded-lg md:w-44"
-                >
-                  <SelectValue placeholder={t('users.filter.all')} />
-                </SelectTrigger>
+                />
                 <SelectContent>
-                  <SelectGroup>
-                    <SelectItem value="all">{t('users.filter.all')}</SelectItem>
-                    <SelectItem value="active">
-                      {t('users.filter.activeOnly')}
+                  {statusOptions.map((option) => (
+                    <SelectItem key={option.value} value={option.value}>
+                      {option.label}
                     </SelectItem>
-                    <SelectItem value="disabled">
-                      {t('users.filter.disabledOnly')}
-                    </SelectItem>
-                  </SelectGroup>
+                  ))}
                 </SelectContent>
               </Select>
             </div>
