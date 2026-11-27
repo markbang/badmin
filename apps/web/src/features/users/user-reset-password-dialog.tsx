@@ -100,17 +100,13 @@ export function UserResetPasswordDialog(props: UserResetPasswordDialogProps) {
 
             <Field orientation="horizontal">
               <Checkbox
-                id="reset-revoke-sessions"
-                aria-label={t('users.resetDialog.revokeAria')}
                 checked={revokeSessions}
                 onCheckedChange={(checked) =>
                   setRevokeSessions(checked === true)
                 }
               />
               <FieldContent>
-                <FieldLabel htmlFor="reset-revoke-sessions">
-                  {t('users.resetDialog.revoke')}
-                </FieldLabel>
+                <FieldLabel>{t('users.resetDialog.revoke')}</FieldLabel>
                 <FieldDescription>
                   {t('users.resetDialog.revokeHint')}
                 </FieldDescription>

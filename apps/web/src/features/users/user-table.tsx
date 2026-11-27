@@ -14,7 +14,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@repo/ui/components/card'
-import { Checkbox } from '@repo/ui/components/checkbox'
+import { Checkbox, CheckboxGroup } from '@repo/ui/components/checkbox'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -195,8 +195,6 @@ export function UserTable(props: UserTableProps) {
 
   const currentPageIds = props.items.map((item) => item.id)
   const selectedCount = selectedIds.length
-  const allSelected =
-    currentPageIds.length > 0 && selectedCount === currentPageIds.length
 
   return (
     <>
@@ -348,144 +346,131 @@ export function UserTable(props: UserTableProps) {
             </Empty>
           ) : (
             <>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    {props.canWrite ? (
-                      <TableHead className="w-12">
-                        <Checkbox
-                          aria-label={t('users.table.selectAll')}
-                          checked={
-                            allSelected
-                              ? true
-                              : selectedCount > 0
-                                ? 'indeterminate'
-                                : false
-                          }
-                          onCheckedChange={(checked) =>
-                            setSelectedIds(checked ? currentPageIds : [])
-                          }
-                        />
-                      </TableHead>
-                    ) : null}
-                    <TableHead className="min-w-52">
-                      {t('users.table.user')}
-                    </TableHead>
-                    <TableHead className="min-w-48">
-                      {t('users.table.roles')}
-                    </TableHead>
-                    <TableHead>{t('users.table.status')}</TableHead>
-                    <TableHead className="min-w-40">
-                      {t('users.table.lastLogin')}
-                    </TableHead>
-                    <TableHead className="text-right">
-                      {t('users.table.actions')}
-                    </TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {props.items.map((item) => (
-                    <TableRow data-gsap="row" key={item.id}>
+              <CheckboxGroup
+                aria-label={t('users.table.selection')}
+                value={selectedIds}
+                onValueChange={setSelectedIds}
+                allValues={currentPageIds}
+              >
+                <Table>
+                  <TableHeader>
+                    <TableRow>
                       {props.canWrite ? (
-                        <TableCell>
+                        <TableHead className="w-12">
                           <Checkbox
-                            aria-label={t('users.table.selectOne', {
-                              name: item.name,
-                            })}
-                            checked={selectedIds.includes(item.id)}
-                            onCheckedChange={(checked) =>
-                              setSelectedIds((current) =>
-                                checked
-                                  ? current.includes(item.id)
-                                    ? current
-                                    : [...current, item.id]
-                                  : current.filter(
-                                      (value) => value !== item.id,
-                                    ),
-                              )
-                            }
+                            aria-label={t('users.table.selectAll')}
+                            parent
                           />
-                        </TableCell>
+                        </TableHead>
                       ) : null}
-                      <TableCell>
-                        <div className="flex min-w-0 flex-col">
-                          <span className="max-w-56 truncate font-medium">
-                            {item.name}
-                          </span>
-                          <span className="max-w-56 truncate text-muted-foreground">
-                            {item.email}
-                          </span>
-                        </div>
-                      </TableCell>
-                      <TableCell className="max-w-64 truncate">
-                        {item.roles
-                          .map((role) => formatRoleReferenceName(locale, role))
-                          .join(' / ')}
-                      </TableCell>
-                      <TableCell>
-                        <Badge
-                          variant={
-                            item.status === 'active' ? 'secondary' : 'outline'
-                          }
-                        >
-                          {t(`users.status.${item.status}` as const)}
-                        </Badge>
-                      </TableCell>
-                      <TableCell className="tabular-nums">
-                        {formatDateTime(item.lastLoginAt, locale) ??
-                          t('common.notLoggedInYet')}
-                      </TableCell>
-                      <TableCell className="text-right">
-                        {props.canWrite ? (
-                          <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                              <Button
-                                type="button"
-                                size="icon-sm"
-                                variant="ghost"
-                                aria-label={t('users.table.openMenu')}
-                              >
-                                <MoreHorizontal aria-hidden="true" />
-                              </Button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent align="end">
-                              <DropdownMenuLabel>{item.name}</DropdownMenuLabel>
-                              <DropdownMenuGroup>
-                                <DropdownMenuItem
-                                  onSelect={() => props.onEdit(item)}
-                                >
-                                  {t('users.table.edit')}
-                                </DropdownMenuItem>
-                                <DropdownMenuItem
-                                  onSelect={() => setResetUser(item)}
-                                >
-                                  {t('users.table.resetPassword')}
-                                </DropdownMenuItem>
-                                <DropdownMenuItem
-                                  onSelect={() => void revokeSessions(item)}
-                                >
-                                  {t('users.table.revokeSessions')}
-                                </DropdownMenuItem>
-                              </DropdownMenuGroup>
-                              <DropdownMenuSeparator />
-                              <DropdownMenuItem
-                                className="text-destructive focus:text-destructive"
-                                onSelect={() => setDeleteUser(item)}
-                              >
-                                {t('users.table.delete')}
-                              </DropdownMenuItem>
-                            </DropdownMenuContent>
-                          </DropdownMenu>
-                        ) : (
-                          <span className="text-sm text-muted-foreground">
-                            {t('common.readOnly')}
-                          </span>
-                        )}
-                      </TableCell>
+                      <TableHead className="min-w-52">
+                        {t('users.table.user')}
+                      </TableHead>
+                      <TableHead className="min-w-48">
+                        {t('users.table.roles')}
+                      </TableHead>
+                      <TableHead>{t('users.table.status')}</TableHead>
+                      <TableHead className="min-w-40">
+                        {t('users.table.lastLogin')}
+                      </TableHead>
+                      <TableHead className="text-right">
+                        {t('users.table.actions')}
+                      </TableHead>
                     </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+                  </TableHeader>
+                  <TableBody>
+                    {props.items.map((item) => (
+                      <TableRow data-gsap="row" key={item.id}>
+                        {props.canWrite ? (
+                          <TableCell>
+                            <Checkbox
+                              aria-label={t('users.table.selectOne', {
+                                name: item.name,
+                              })}
+                              value={item.id}
+                            />
+                          </TableCell>
+                        ) : null}
+                        <TableCell>
+                          <div className="flex min-w-0 flex-col">
+                            <span className="max-w-56 truncate font-medium">
+                              {item.name}
+                            </span>
+                            <span className="max-w-56 truncate text-muted-foreground">
+                              {item.email}
+                            </span>
+                          </div>
+                        </TableCell>
+                        <TableCell className="max-w-64 truncate">
+                          {item.roles
+                            .map((role) => formatRoleReferenceName(locale, role))
+                            .join(' / ')}
+                        </TableCell>
+                        <TableCell>
+                          <Badge
+                            variant={
+                              item.status === 'active' ? 'secondary' : 'outline'
+                            }
+                          >
+                            {t(`users.status.${item.status}` as const)}
+                          </Badge>
+                        </TableCell>
+                        <TableCell className="tabular-nums">
+                          {formatDateTime(item.lastLoginAt, locale) ??
+                            t('common.notLoggedInYet')}
+                        </TableCell>
+                        <TableCell className="text-right">
+                          {props.canWrite ? (
+                            <DropdownMenu>
+                              <DropdownMenuTrigger asChild>
+                                <Button
+                                  type="button"
+                                  size="icon-sm"
+                                  variant="ghost"
+                                  aria-label={t('users.table.openMenu')}
+                                >
+                                  <MoreHorizontal aria-hidden="true" />
+                                </Button>
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent align="end">
+                                <DropdownMenuLabel>{item.name}</DropdownMenuLabel>
+                                <DropdownMenuGroup>
+                                  <DropdownMenuItem
+                                    onSelect={() => props.onEdit(item)}
+                                  >
+                                    {t('users.table.edit')}
+                                  </DropdownMenuItem>
+                                  <DropdownMenuItem
+                                    onSelect={() => setResetUser(item)}
+                                  >
+                                    {t('users.table.resetPassword')}
+                                  </DropdownMenuItem>
+                                  <DropdownMenuItem
+                                    onSelect={() => void revokeSessions(item)}
+                                  >
+                                    {t('users.table.revokeSessions')}
+                                  </DropdownMenuItem>
+                                </DropdownMenuGroup>
+                                <DropdownMenuSeparator />
+                                <DropdownMenuItem
+                                  className="text-destructive focus:text-destructive"
+                                  onSelect={() => setDeleteUser(item)}
+                                >
+                                  {t('users.table.delete')}
+                                </DropdownMenuItem>
+                              </DropdownMenuContent>
+                            </DropdownMenu>
+                          ) : (
+                            <span className="text-sm text-muted-foreground">
+                              {t('common.readOnly')}
+                            </span>
+                          )}
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </CheckboxGroup>
 
               <div className="flex flex-col gap-3 border-t border-border/70 pt-4 md:flex-row md:items-center md:justify-between">
                 <p className="text-sm text-muted-foreground tabular-nums">

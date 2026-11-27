@@ -235,6 +235,7 @@ export const enUSMessages = {
   'users.table.lastLogin': 'Last sign-in',
   'users.table.actions': 'Actions',
   'users.table.openMenu': 'Open action menu',
+  'users.table.selection': 'Selected users',
   'users.table.selectAll': 'Select all users on this page',
   'users.table.selectOne': 'Select {name}',
   'users.table.edit': 'Edit profile',
@@ -247,7 +248,6 @@ export const enUSMessages = {
   'users.resetDialog.newPassword': 'New password',
   'users.resetDialog.newPasswordHint':
     'A default password is prefilled so the management flow can be validated immediately.',
-  'users.resetDialog.revokeAria': 'Revoke previous sessions for this user',
   'users.resetDialog.revoke': 'Revoke previous sessions',
   'users.resetDialog.revokeHint':
     'When enabled, any active sessions for this account are invalidated right away.',

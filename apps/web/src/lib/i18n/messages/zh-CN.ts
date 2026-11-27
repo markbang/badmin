@@ -219,6 +219,7 @@ export const zhCNMessages = {
   'users.table.lastLogin': '最近登录',
   'users.table.actions': '操作',
   'users.table.openMenu': '打开操作菜单',
+  'users.table.selection': '已选用户',
   'users.table.selectAll': '选择本页全部用户',
   'users.table.selectOne': '选择 {name}',
   'users.table.edit': '编辑资料',
@@ -231,7 +232,6 @@ export const zhCNMessages = {
   'users.resetDialog.newPassword': '新密码',
   'users.resetDialog.newPasswordHint':
     '模板默认给出一组初始密码，便于直接验证管理流程。',
-  'users.resetDialog.revokeAria': '重置后强制下线该用户的旧会话',
   'users.resetDialog.revoke': '立即强制下线',
   'users.resetDialog.revokeHint': '开启后，此账号的旧登录态会立即失效。',
   'users.resetDialog.confirm': '确认重置',
