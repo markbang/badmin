@@ -1,12 +1,11 @@
-import { Button } from '@repo/ui/components/button'
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@repo/ui/components/dialog'
+  AlertDialog,
+  AlertDialogClose,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogTitle,
+} from '@repo/ui/components/alert-dialog'
+import { DialogFooter, DialogHeader } from '@repo/ui/components/dialog'
 import { useI18n } from '@/lib/i18n'
 
 interface ConfirmDialogProps {
@@ -23,36 +22,40 @@ interface ConfirmDialogProps {
 export function ConfirmDialog(props: ConfirmDialogProps) {
   const { t } = useI18n()
 
-  async function confirm() {
-    await props.onConfirm()
-  }
-
   return (
-    <Dialog open={props.open} onOpenChange={props.onOpenChange}>
-      <DialogContent closeLabel={t('common.closeDialog')}>
-        <DialogHeader>
-          <DialogTitle>{props.title}</DialogTitle>
-          <DialogDescription>{props.description}</DialogDescription>
+    <AlertDialog
+      open={props.open}
+      onOpenChange={(open, details) => {
+        // The caller closes the dialog once its action succeeds, so a failure keeps it open.
+        if (details.reason === 'action') {
+          details.cancel()
+          return
+        }
+
+        props.onOpenChange(open)
+      }}
+    >
+      <AlertDialogContent>
+        <DialogHeader className="pr-0">
+          <AlertDialogTitle>{props.title}</AlertDialogTitle>
+          <AlertDialogDescription>{props.description}</AlertDialogDescription>
         </DialogHeader>
         <DialogFooter>
-          <Button
-            type="button"
-            variant="outline"
-            disabled={props.loading}
-            onClick={() => props.onOpenChange(false)}
-          >
+          <AlertDialogClose disabled={props.loading}>
             {t('common.cancel')}
-          </Button>
-          <Button
-            type="button"
+          </AlertDialogClose>
+          <AlertDialogClose
+            value="confirm"
             variant={props.variant === 'destructive' ? 'destructive' : 'default'}
-            disabled={props.loading}
-            onClick={() => void confirm()}
+            data-agent-confirm={props.description}
+            action={props.onConfirm}
           >
-            {props.loading ? t('common.processing') : props.confirmLabel ?? t('common.confirm')}
-          </Button>
+            {props.loading
+              ? t('common.processing')
+              : (props.confirmLabel ?? t('common.confirm'))}
+          </AlertDialogClose>
         </DialogFooter>
-      </DialogContent>
-    </Dialog>
+      </AlertDialogContent>
+    </AlertDialog>
   )
 }
