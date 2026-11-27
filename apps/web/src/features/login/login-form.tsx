@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { Navigate } from '@tanstack/react-router'
-import { Activity, ArrowRight, Languages } from 'lucide-react'
+import { ArrowRight, Languages } from 'lucide-react'
 import { Button } from '@repo/ui/components/button'
 import {
   Card,
@@ -18,6 +18,7 @@ import {
   FieldLabel,
 } from '@repo/ui/components/field'
 import { Input } from '@repo/ui/components/input'
+import { Logo } from '@repo/ui/components/logo'
 import { LocaleSwitcher } from '@/components/locale-switcher'
 import { GsapPresence } from '@/components/gsap-presence'
 import { ApiError } from '@/lib/api'
@@ -83,19 +84,9 @@ export function LoginForm() {
           >
             <CardHeader className="w-full gap-3">
               <div className="mb-1 flex items-center justify-between gap-3">
-                <div className="flex min-w-0 items-center gap-3">
-                  <div className="flex size-10 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-halo">
-                    <Activity aria-hidden="true" />
-                  </div>
-                  <div className="min-w-0">
-                    <p className="text-xs uppercase tracking-[0.14em] text-muted-foreground">
-                      TanStack Start / Hono
-                    </p>
-                    <h1 className="truncate font-display text-xl font-semibold">
-                      badmin
-                    </h1>
-                  </div>
-                </div>
+                <h1>
+                  <Logo className="h-8 w-auto" />
+                </h1>
                 <div className="flex items-center gap-2 rounded-full border border-border/70 bg-background px-2.5 py-1.5">
                   <Languages
                     aria-hidden="true"

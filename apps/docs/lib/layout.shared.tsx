@@ -1,9 +1,10 @@
 import type { BaseLayoutProps } from 'fumadocs-ui/layouts/shared';
+import { Logo } from '@repo/ui/components/logo';
 
 export function baseOptions(): BaseLayoutProps {
   return {
     nav: {
-      title: 'badmin Docs',
+      title: <Logo className="h-6 w-auto" />,
     },
     links: [
       {

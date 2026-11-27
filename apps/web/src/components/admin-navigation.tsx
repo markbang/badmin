@@ -1,6 +1,5 @@
 import { Link } from '@tanstack/react-router'
 import {
-  Activity,
   LayoutDashboard,
   LogOut,
   Palette,
@@ -10,6 +9,7 @@ import {
 import type { SessionUser } from '@repo/contracts'
 import { Avatar, AvatarFallback } from '@repo/ui/components/avatar'
 import { Button } from '@repo/ui/components/button'
+import { Logo } from '@repo/ui/components/logo'
 import { Separator } from '@repo/ui/components/separator'
 import { cn } from '@repo/ui/lib/utils'
 import { formatRoleReferenceName, useI18n } from '@/lib/i18n'
@@ -107,17 +107,7 @@ export function NavigationContent({
         className,
       )}
     >
-      <div className="flex items-center gap-3">
-        <div className="flex size-12 items-center justify-center rounded-xl bg-sidebar-accent text-primary-foreground shadow-halo">
-          <Activity aria-hidden="true" />
-        </div>
-        <div className="flex min-w-0 flex-col">
-          <span className="text-xs uppercase tracking-[0.14em] text-sidebar-foreground/60">
-            badmin
-          </span>
-          <span className="truncate font-display text-2xl">Control Deck</span>
-        </div>
-      </div>
+      <Logo className="h-8 w-auto self-start" />
 
       <div className="rounded-xl border border-sidebar-border/80 bg-sidebar-foreground/5 p-4">
         <p className="text-xs uppercase tracking-[0.12em] text-sidebar-foreground/60">

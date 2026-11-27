@@ -1,4 +1,9 @@
-# badmin
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/brand/badmin-horizontal-white.svg">
+    <img src="assets/brand/badmin-horizontal.svg" alt="badmin" height="48">
+  </picture>
+</h1>
 
 `badmin` 是一个可直接开箱的前后端分离后台模板，目标不是演示概念，而是提供一套能继续演进的管理后台基座。
 
