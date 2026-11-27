@@ -40,7 +40,13 @@ const envSchema = z.object({
     .default('development'),
 })
 
-export const env = envSchema.parse(process.env)
+function withoutEmptyValues(source: NodeJS.ProcessEnv) {
+  return Object.fromEntries(
+    Object.entries(source).filter(([, value]) => value !== ''),
+  )
+}
+
+export const env = envSchema.parse(withoutEmptyValues(process.env))
 
 export function getSessionSecret() {
   if (!env.SESSION_SECRET) {
