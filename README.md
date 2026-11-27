@@ -5,144 +5,111 @@
   </picture>
 </h1>
 
-`badmin` 是一个可直接开箱的前后端分离后台模板，目标不是演示概念，而是提供一套能继续演进的管理后台基座。
+English | [简体中文](./README.zh-CN.md)
 
-- 前端：TanStack Start、ui-sdk、UnoCSS
-- 后端：Bun、Hono、Drizzle ORM、SQLite（`bun:sqlite`）、Zod
-- 基础能力：登录鉴权、Session Cookie、RBAC、用户管理、角色管理、多主题切换、中英文 i18n
-- 测试：`bun test`
+`badmin` is a full-stack admin console template with a separate frontend and backend. It is meant to be the base of a real admin app, not a demo: sign-in, sessions, RBAC, and user and role management all work out of the box.
 
-## 特性
+- **Frontend**: TanStack Start, React 19, ui-sdk, UnoCSS
+- **Backend**: Bun, Hono, Drizzle ORM, SQLite (`bun:sqlite`), Zod
+- **Included**: sign-in, session cookies, RBAC, user and role management, themes, `en-US` / `zh-CN` i18n, a docs site
 
-- 标准后台布局：桌面端固定侧边栏、移动端抽屉导航、顶部 Header 与 Breadcrumb
-- 鉴权链路完整：登录、登出、会话读取、改密码、会话失效、权限校验全部打通
-- RBAC 开箱可用：权限点、角色、用户关系可直接扩展
-- 用户生命周期默认可用：重置密码、强制下线、启停账号、批量操作、删除用户
-- 管理列表能力完整：搜索、筛选、分页、行级动作、批量动作都已接入
-- SQLite 默认集成：本地开发成本低，适合作为模板起点
-- 多主题支持：`light`、`dark`、`system` 加品牌色盘切换
-- 中英文默认可用：前端界面内置 `zh-CN` / `en-US`，设置页可直接切换语言
-- API 错误支持本地化：前端请求自动携带 `X-Locale`，服务端按语言返回错误消息
-- 文档站已接入 Fumadocs：独立 `apps/docs` 应用 + 根目录 Markdown 内容源
-- Monorepo 结构清晰：`apps/docs`、`apps/web`、`apps/server`、`packages/*` 分层明确
+## Use this template
 
-## 技术栈
+Click **Use this template** on GitHub, or use the `gh` CLI:
 
-### Frontend
+```bash
+gh repo create my-admin --template markbang/badmin --private --clone
+```
 
-- TanStack Start
-- React 19
-- ui-sdk（交互行为与无障碍，组件可被 Agent 读取和操作）
-- UnoCSS
-- Lucide Icons
+Then make it yours:
 
-### Backend
+- Replace `badmin` with your project name. It appears in the session cookie name, local storage keys, the SQLite file name, and the page titles.
+- Replace the logo in `assets/brand`, `packages/ui/src/components/logo.tsx`, and `apps/web/public`.
+- Set a new `SESSION_SECRET` and your own seed admin credentials in `apps/server/.env`.
+- Update the copyright holder in [`LICENSE`](./LICENSE).
 
-- Bun runtime
-- Hono
-- Drizzle ORM
-- `bun:sqlite`
-- Zod
+## Features
 
-### Tooling
+- **Layout**: fixed sidebar on desktop, drawer navigation on mobile, header with breadcrumbs
+- **Authentication**: sign in, sign out, session lookup, password change, session expiry, and permission checks
+- **RBAC**: permissions, roles, and user–role links, ready to extend
+- **User lifecycle**: reset password, force sign-out, enable/disable, bulk actions, delete
+- **Lists**: search, filters, pagination, row actions, and bulk actions
+- **Themes**: `light`, `dark`, `system`, plus brand color palettes
+- **i18n**: `en-US` and `zh-CN` built in, switchable in Settings. The API client sends `X-Locale`, and the server returns errors in that language.
+- **Agent-ready**: ui-sdk components can be read and operated by agents through WebMCP. Destructive actions such as deleting a user still ask a human to confirm on the page.
+- **Docs site**: a Fumadocs app in `apps/docs`, with content in the root `docs` folder
+- **SQLite by default**: no database server to run locally
 
-- Bun Workspaces / `bun test`
-- Turbo
-- TypeScript
-- ESLint
-- Prettier
-
-## 项目结构
+## Project structure
 
 ```text
 .
 ├── apps
-│   ├── docs     # Fumadocs 文档站
-│   ├── server   # Hono API、Drizzle、SQLite、seed
-│   └── web      # TanStack Start 管理后台
-├── docs         # 文档内容源（Fumadocs MD/MDX）
+│   ├── docs      # Fumadocs documentation site
+│   ├── server    # Hono API, Drizzle, SQLite, seed
+│   └── web       # TanStack Start admin console
+├── assets
+│   └── brand     # Logo and brand assets
+├── docs          # Documentation content (Markdown/MDX)
 ├── packages
-│   ├── contracts # 前后端共享的 Zod schema / 类型契约
-│   └── ui        # 基于 ui-sdk 的组件与全局样式
+│   ├── contracts # Zod schemas and types shared by web and server
+│   └── ui        # Shared components and global styles, built on ui-sdk
 └── .github
-    └── workflows # CI / Release
+    └── workflows # CI and Release
 ```
 
-## 快速开始
+## Getting started
 
-### 1. 安装依赖
+Requires Bun `>= 1.4.5` and Node.js `>= 22.13`.
 
 ```bash
+# 1. Install dependencies
 bun install
-```
 
-### 2. 初始化环境变量
-
-```bash
+# 2. Create env files
 cp apps/server/.env.example apps/server/.env
 cp apps/web/.env.example apps/web/.env
-```
 
-### 3. 初始化数据库
-
-```bash
+# 3. Set up the database
 bun run db:migrate
 bun run db:seed
-```
 
-### 4. 启动开发环境
-
-```bash
+# 4. Start everything
 bun run dev
 ```
 
-启动后：
+| App  | URL                     |
+| ---- | ----------------------- |
+| Web  | `http://localhost:3000` |
+| API  | `http://localhost:4000` |
+| Docs | `http://localhost:3001` |
 
-- 前端默认地址：`http://localhost:3000`
-- 后端默认地址：`http://localhost:4000`
-- 文档站默认地址：`http://localhost:3001`
+Default admin account:
 
-## 默认管理员账号
+- Email: `admin@badmin.dev`
+- Password: `ChangeMe123!`
 
-- 邮箱：`admin@badmin.dev`
-- 密码：`ChangeMe123!`
-
-## 文档
-
-- [文档总览](./docs/index.md)
-- [快速开始](./docs/getting-started.md)
-- [架构总览](./docs/architecture.md)
-- [鉴权与 RBAC](./docs/auth-rbac.md)
-- [定制与扩展](./docs/customization.md)
-- [开发与发布](./docs/development.md)
-
-## 国际化
-
-- 默认支持 `zh-CN` 和 `en-US`
-- 首屏默认使用中文，前端 hydration 后会根据本地设置或浏览器语言切换
-- 语言切换入口位于设置页，切换结果会持久化到本地存储
-- Web 端 API 客户端会自动附带 `X-Locale` 请求头，服务端会返回对应语言的校验和鉴权错误
-
-## 常用命令
+## Commands
 
 ```bash
-# 开发
+# Development
 bun run dev
 
-# 代码质量
+# Quality (run all four before committing; CI runs the same)
 bun run lint
 bun run check
 bun run test
 bun run build
 
-# 数据库
+# Database
 bun run db:generate
 bun run db:migrate
 bun run db:seed
 bun run db:studio
 ```
 
-## 环境变量
+## Environment variables
 
 ### `apps/server/.env`
 
@@ -158,11 +125,9 @@ SEED_ADMIN_EMAIL=admin@badmin.dev
 SEED_ADMIN_PASSWORD=ChangeMe123!
 ```
 
-其中：
-
-- `SESSION_DOMAIN`：跨子域部署时可显式指定 Cookie 域
-- `SESSION_SAME_SITE`：可选 `lax` / `strict` / `none`
-- `SESSION_SECURE`：可显式覆盖 Cookie 的 `Secure` 标记
+- `SESSION_DOMAIN`: set the cookie domain explicitly when deploying across subdomains
+- `SESSION_SAME_SITE`: `lax`, `strict`, or `none`
+- `SESSION_SECURE`: override the cookie's `Secure` flag
 
 ### `apps/web/.env`
 
@@ -170,26 +135,42 @@ SEED_ADMIN_PASSWORD=ChangeMe123!
 VITE_API_BASE_URL=http://localhost:4000
 ```
 
-也可以写成 `/api`：开发时由 Vite 代理到 `http://localhost:4000`，前端与接口同源，任意主机名都能访问。
+You can also set it to `/api`. In development, Vite proxies `/api` to `http://localhost:4000`, so the web app and the API share an origin and work under any hostname.
 
-## 数据库说明
+## Database
 
-- 默认数据库为 SQLite
-- 默认文件路径：`apps/server/data/badmin.sqlite`
-- 迁移文件目录：`apps/server/drizzle`
+- SQLite by default, stored at `apps/server/data/badmin.sqlite`
+- Migrations live in `apps/server/drizzle`
 
-## CI 与 Release
+## Internationalization
 
-仓库内置两套 GitHub Actions：
+- `en-US` and `zh-CN` are built in.
+- The server renders the first page in Chinese. After hydration, the app switches to the saved language or the browser language.
+- Change the language in Settings. The choice is saved to local storage.
 
-- `CI`：在 `push main` 和 `pull_request` 时执行 `lint`、`check`、`test`、`build`
-- `Release`：在推送 `v*` 标签时调用 `changelogithub` 自动生成 GitHub Release
+## CI and releases
 
-如果你使用标准语义化版本标签，例如：
+Two GitHub Actions workflows are included:
+
+- **CI** runs `lint`, `check`, `test`, and `build` on pushes to `main` and on pull requests.
+- **Release** runs `changelogithub` to create a GitHub Release when you push a `v*` tag:
 
 ```bash
 git tag v0.1.0
 git push origin v0.1.0
 ```
 
-对应的 Release workflow 会自动运行。
+## Documentation
+
+The docs are written in Chinese.
+
+- [Overview](./docs/index.md)
+- [Getting started](./docs/getting-started.md)
+- [Architecture](./docs/architecture.md)
+- [Authentication and RBAC](./docs/auth-rbac.md)
+- [Customization](./docs/customization.md)
+- [Development and releases](./docs/development.md)
+
+## License
+
+[MIT](./LICENSE)
