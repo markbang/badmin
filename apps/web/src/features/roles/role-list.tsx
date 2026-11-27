@@ -142,9 +142,9 @@ export function RoleList(props: RoleListProps) {
                 placeholder={t('roles.list.search')}
                 type="search"
                 value={props.query.q}
-                onChange={(event) =>
+                onValueChange={(value) =>
                   props.onQueryChange(
-                    nextQuery(props.query, { page: 1, q: event.target.value }),
+                    nextQuery(props.query, { page: 1, q: value }),
                   )
                 }
               />

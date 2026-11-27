@@ -90,7 +90,7 @@ export function UserResetPasswordDialog(props: UserResetPasswordDialogProps) {
                   aria-describedby="reset-password-help reset-password-error"
                   aria-invalid={Boolean(passwordError)}
                   value={nextPassword}
-                  onChange={(event) => setNextPassword(event.target.value)}
+                  onValueChange={setNextPassword}
                 />
                 <FieldDescription id="reset-password-help">
                   {t('users.resetDialog.newPasswordHint')}

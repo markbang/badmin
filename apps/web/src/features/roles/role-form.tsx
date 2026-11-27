@@ -150,7 +150,7 @@ export function RoleForm(props: RoleFormProps) {
                   aria-describedby="role-name-error"
                   value={name}
                   disabled={props.disabled}
-                  onChange={(event) => setName(event.target.value)}
+                  onValueChange={setName}
                 />
                 <FieldError id="role-name-error">{fieldErrors.name}</FieldError>
               </FieldContent>
@@ -174,7 +174,7 @@ export function RoleForm(props: RoleFormProps) {
                   disabled={
                     props.disabled || Boolean(props.selectedRole?.isSystem)
                   }
-                  onChange={(event) => setSlug(event.target.value)}
+                  onValueChange={setSlug}
                 />
                 <FieldDescription id="role-slug-help">
                   {t('roles.form.slugHint')}
@@ -197,7 +197,7 @@ export function RoleForm(props: RoleFormProps) {
                   aria-describedby="role-description-error"
                   disabled={props.disabled}
                   value={description}
-                  onChange={(event) => setDescription(event.target.value)}
+                  onValueChange={setDescription}
                 />
                 <FieldError id="role-description-error">
                   {fieldErrors.description}

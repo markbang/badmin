@@ -278,9 +278,7 @@ export function SettingsView() {
                         aria-invalid={Boolean(passwordErrors.currentPassword)}
                         aria-describedby="current-password-error"
                         value={currentPassword}
-                        onChange={(event) =>
-                          setCurrentPassword(event.target.value)
-                        }
+                        onValueChange={setCurrentPassword}
                       />
                       <FieldError id="current-password-error">
                         {passwordErrors.currentPassword}
@@ -302,9 +300,7 @@ export function SettingsView() {
                         aria-invalid={Boolean(passwordErrors.nextPassword)}
                         aria-describedby="next-password-error"
                         value={nextPassword}
-                        onChange={(event) =>
-                          setNextPassword(event.target.value)
-                        }
+                        onValueChange={setNextPassword}
                       />
                       <FieldError id="next-password-error">
                         {passwordErrors.nextPassword}

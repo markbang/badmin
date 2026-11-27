@@ -148,7 +148,7 @@ export function UserForm(props: UserFormProps) {
                   aria-describedby="user-name-error"
                   value={name}
                   disabled={props.disabled}
-                  onChange={(event) => setName(event.target.value)}
+                  onValueChange={setName}
                 />
                 <FieldError id="user-name-error">{fieldErrors.name}</FieldError>
               </FieldContent>
@@ -171,7 +171,7 @@ export function UserForm(props: UserFormProps) {
                   aria-describedby="user-email-error"
                   disabled={props.disabled}
                   value={email}
-                  onChange={(event) => setEmail(event.target.value)}
+                  onValueChange={setEmail}
                 />
                 <FieldError id="user-email-error">
                   {fieldErrors.email}
@@ -195,7 +195,7 @@ export function UserForm(props: UserFormProps) {
                     aria-describedby="user-password-help user-password-error"
                     disabled={props.disabled}
                     value={password}
-                    onChange={(event) => setPassword(event.target.value)}
+                    onValueChange={setPassword}
                   />
                   <FieldDescription id="user-password-help">
                     {t('users.form.initialPasswordHint')}

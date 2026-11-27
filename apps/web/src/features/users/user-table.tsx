@@ -241,11 +241,11 @@ export function UserTable(props: UserTableProps) {
                   placeholder={t('users.filter.search')}
                   type="search"
                   value={props.query.q}
-                  onChange={(event) =>
+                  onValueChange={(value) =>
                     props.onQueryChange(
                       nextQuery(props.query, {
                         page: 1,
-                        q: event.target.value,
+                        q: value,
                       }),
                     )
                   }

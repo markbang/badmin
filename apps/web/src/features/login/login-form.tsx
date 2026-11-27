@@ -119,7 +119,7 @@ export function LoginForm() {
                         aria-invalid={Boolean(fieldErrors.email)}
                         aria-describedby="login-email-help login-email-error"
                         value={email}
-                        onChange={(event) => setEmail(event.target.value)}
+                        onValueChange={setEmail}
                       />
                       <FieldDescription id="login-email-help">
                         {t('login.emailHint')}
@@ -144,7 +144,7 @@ export function LoginForm() {
                         aria-invalid={Boolean(fieldErrors.password)}
                         aria-describedby="login-password-help login-password-error"
                         value={password}
-                        onChange={(event) => setPassword(event.target.value)}
+                        onValueChange={setPassword}
                       />
                       <FieldDescription id="login-password-help">
                         {t('login.passwordHint')}
