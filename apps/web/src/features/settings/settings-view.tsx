@@ -10,12 +10,7 @@ import {
   FieldLabel,
 } from '@repo/ui/components/field'
 import { Input } from '@repo/ui/components/input'
-import {
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from '@repo/ui/components/tabs'
+import { Tabs, TabsList, TabsPanel, TabsTab } from '@repo/ui/components/tabs'
 import {
   SegmentedControl,
   SegmentedControlItem,
@@ -98,17 +93,17 @@ export function SettingsView() {
         description={t('settings.description')}
       />
 
-      <Tabs data-gsap="reveal" defaultValue="appearance" className="gap-6">
-        <TabsList variant="line">
-          <TabsTrigger value="appearance">
+      <Tabs data-gsap="reveal" defaultValue="appearance">
+        <TabsList aria-label={t('settings.title')}>
+          <TabsTab value="appearance">
             {t('settings.tabs.appearance')}
-          </TabsTrigger>
-          <TabsTrigger value="account">
+          </TabsTab>
+          <TabsTab value="account">
             {t('settings.tabs.account')}
-          </TabsTrigger>
+          </TabsTab>
         </TabsList>
 
-        <TabsContent value="appearance">
+        <TabsPanel value="appearance">
           <section className="grid gap-6">
             <div>
               <h2 className="font-display text-xl font-medium">
@@ -173,9 +168,9 @@ export function SettingsView() {
               </Field>
             </FieldGroup>
           </section>
-        </TabsContent>
+        </TabsPanel>
 
-        <TabsContent value="account">
+        <TabsPanel value="account">
           <section className="grid gap-6">
             <div>
               <h2 className="font-display text-xl font-medium">
@@ -310,7 +305,7 @@ export function SettingsView() {
               </form>
             </div>
           </section>
-        </TabsContent>
+        </TabsPanel>
       </Tabs>
     </div>
   )
