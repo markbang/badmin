@@ -8,7 +8,7 @@ export function baseOptions(): BaseLayoutProps {
     },
     links: [
       {
-        text: '开始使用',
+        text: 'Docs',
         url: '/docs',
       },
       {

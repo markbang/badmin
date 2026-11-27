@@ -7,12 +7,12 @@ export const metadata: Metadata = {
     default: 'badmin Docs',
     template: '%s | badmin Docs',
   },
-  description: 'badmin 的 Fumadocs 文档站，覆盖快速开始、架构、RBAC、i18n 与扩展方式。',
+  description: 'Documentation for badmin: setup, architecture, RBAC, i18n, and customization.',
 };
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
-    <html lang="zh-CN" suppressHydrationWarning>
+    <html lang="en" suppressHydrationWarning>
       <body className="min-h-screen bg-fd-background text-fd-foreground antialiased">
         <RootProvider>{children}</RootProvider>
       </body>

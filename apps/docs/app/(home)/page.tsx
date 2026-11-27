@@ -1,9 +1,9 @@
 import Link from 'next/link';
 
 const items = [
-  ['开始使用', '/docs', '快速了解 badmin 的结构、启动方式和默认能力。'],
-  ['架构总览', '/docs/architecture', '查看前后端分层、共享契约、RBAC 和 i18n 的落点。'],
-  ['鉴权与 RBAC', '/docs/auth-rbac', '对照角色、权限点、Session 与路由保护设计。'],
+  ['Overview', '/docs', 'What badmin includes, how it is organized, and how to run it.'],
+  ['Architecture', '/docs/architecture', 'Frontend and backend layers, shared contracts, RBAC, and i18n.'],
+  ['Authentication and RBAC', '/docs/auth-rbac', 'Roles, permissions, sessions, and route protection.'],
 ] as const;
 
 export default function HomePage() {
@@ -12,17 +12,17 @@ export default function HomePage() {
       <section className="max-w-3xl">
         <p className="text-sm font-medium text-fd-muted-foreground">Fumadocs</p>
         <h1 className="mt-3 text-4xl font-semibold tracking-tight text-fd-foreground sm:text-5xl">
-          badmin 文档站
+          badmin docs
         </h1>
         <p className="mt-4 text-lg leading-8 text-fd-muted-foreground">
-          这里承载 badmin 的正式文档，覆盖快速启动、架构设计、RBAC、国际化和扩展方式。
+          Setup, architecture, RBAC, i18n, and how to extend the template.
         </p>
         <div className="mt-6 flex flex-wrap gap-3">
           <Link className="rounded-full bg-fd-primary px-5 py-2.5 text-sm font-medium text-fd-primary-foreground" href="/docs">
-            打开文档
+            Read the docs
           </Link>
           <Link className="rounded-full border border-fd-border px-5 py-2.5 text-sm font-medium text-fd-foreground" href="/docs/getting-started">
-            快速开始
+            Getting started
           </Link>
         </div>
       </section>

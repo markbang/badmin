@@ -1,112 +1,112 @@
 ---
-title: 架构总览
-description: 了解 badmin 的 Monorepo 结构、前后端分层、共享契约与主题国际化设计。
+title: Architecture
+description: The badmin monorepo layout, frontend and backend layers, shared contracts, themes, and i18n.
 ---
 
-## Monorepo 结构
+## Monorepo layout
 
 ```text
 .
 ├── apps
-│   ├── docs     # Fumadocs 文档站
-│   ├── server   # Hono API、Drizzle、SQLite、seed
-│   └── web      # TanStack Start 管理后台
-├── docs         # 文档内容源（Fumadocs MD/MDX）
+│   ├── docs     # Fumadocs documentation site
+│   ├── server   # Hono API, Drizzle, SQLite, seed
+│   └── web      # TanStack Start admin console
+├── docs         # Documentation content (Fumadocs MD/MDX)
 └── packages
-    ├── contracts # 前后端共享 Zod schema / 类型契约
-    └── ui        # 基于 ui-sdk 的组件、样式和字体资源
+    ├── contracts # Zod schemas and types shared by web and server
+    └── ui        # Components, styles, and fonts built on ui-sdk
 ```
 
-## 前端分层
+## Frontend layers
 
-`apps/web` 按职责拆分为：
+`apps/web` is split by responsibility:
 
-- `src/routes`：TanStack Start 文件路由。
-- `src/features`：按业务模块组织页面逻辑。
-- `src/components`：后台壳、导航、通用交互组件。
-- `src/lib`：API 客户端、鉴权上下文、主题、i18n、格式化工具。
+- `src/routes`: TanStack Start file routes.
+- `src/features`: page logic, grouped by feature.
+- `src/components`: the console shell, navigation, and shared interactive components.
+- `src/lib`: the API client, auth context, themes, i18n, and formatting helpers.
 
-典型访问链路：
+A typical request:
 
-1. 路由进入页面。
-2. `AuthGuard` 校验当前会话和权限。
-3. 业务组件通过 `api.ts` 请求后端。
-4. 请求自动携带 Cookie 与 `X-Locale`。
-5. 响应经过共享类型契约消费并渲染到 UI。
+1. A route loads a page.
+2. `AuthGuard` checks the current session and permissions.
+3. Feature components call the API through `api.ts`.
+4. Each request carries the session cookie and `X-Locale`.
+5. The response is typed by the shared contracts and rendered.
 
-## 后端分层
+## Backend layers
 
-`apps/server` 采用轻量分层：
+`apps/server` uses a light layered structure:
 
-- `routes`：HTTP 路由与输入解析。
-- `middleware`：Session 与权限中间件。
-- `modules`：鉴权、用户、角色、仪表盘等业务服务。
-- `repositories`：面向 Drizzle 的数据访问实现。
-- `db`：数据库连接、Schema、种子与迁移配置。
-- `lib`：密码处理、i18n、请求解析、系统角色蓝图。
+- `routes`: HTTP routes and input parsing.
+- `middleware`: session and permission middleware.
+- `modules`: services for auth, users, roles, and the dashboard.
+- `repositories`: data access built on Drizzle.
+- `db`: the database connection, schema, seed, and migration config.
+- `lib`: password hashing, i18n, request parsing, and system role blueprints.
 
-依赖方向保持单向：
+Dependencies point one way:
 
 - `routes -> modules -> repositories -> db`
 
-## 共享契约
+## Shared contracts
 
-`packages/contracts` 定义前后端共用的 Zod schema 与 TypeScript 类型：
+`packages/contracts` defines the Zod schemas and TypeScript types that both sides use:
 
-- `auth.ts`：登录、改密、Session 用户结构。
-- `admin.ts`：用户、角色、分页、仪表盘响应结构。
-- `permissions.ts`：权限点清单。
+- `auth.ts`: sign-in, password change, and the session user.
+- `admin.ts`: users, roles, pagination, and dashboard responses.
+- `permissions.ts`: the permission catalog.
 
-这样做的作用：
+This means:
 
-- 前端和后端对请求与响应结构使用同一份定义。
-- 路由输入可以直接校验。
-- 后台页面可以直接消费稳定的类型。
+- The frontend and backend share one definition of every request and response.
+- Routes validate input directly against the schemas.
+- Pages consume stable types.
 
-## 数据模型
+## Data model
 
-当前模板以 SQLite 为默认数据库，核心表为：
+SQLite is the default database. The core tables are:
 
-- `users`：后台账号。
-- `roles`：角色定义。
-- `permissions`：权限点字典。
-- `user_roles`：用户与角色的多对多关系。
-- `role_permissions`：角色与权限的多对多关系。
+- `users`: console accounts.
+- `roles`: role definitions.
+- `permissions`: the permission dictionary.
+- `user_roles`: the many-to-many link between users and roles.
+- `role_permissions`: the many-to-many link between roles and permissions.
 
-这是标准 RBAC 结构：
+This is a standard RBAC model:
 
-- 用户不直接持有权限。
-- 用户通过角色间接获得权限。
-- Session 中会缓存角色和权限快照，减少每次渲染时的前端推导成本。
+- Users never hold permissions directly.
+- Users get permissions through their roles.
+- The session caches a snapshot of roles and permissions, so the frontend does not recompute them on every render.
 
-## 鉴权与会话
+## Authentication and sessions
 
-- 登录成功后，服务端写入 Session Cookie。
-- 每次请求通过 `requireSession` 解析当前用户。
-- 需要权限的接口再通过 `requirePermission` 二次保护。
-- 修改密码或手动撤销会话时，会通过 `sessionVersion` 失效旧会话。
+- On sign-in, the server sets a session cookie.
+- `requireSession` resolves the current user on every request.
+- Protected endpoints also go through `requirePermission`.
+- Changing a password or revoking sessions bumps `sessionVersion`, which invalidates older sessions.
 
-## 主题系统
+## Themes and UI
 
-视觉层分成三部分：
+The visual layer has these parts:
 
-- 颜色模式：`light` / `dark` / `system`
-- 品牌色盘：当前内置多套 palette
-- UI 组件：基于 ui-sdk，样式由 `@repo/ui` 和 UnoCSS 驱动
-- Agent：`apps/web/src/lib/agent.ts` 创建 ui-sdk agent bridge 并通过 WebMCP 注册；带 `data-agent-confirm` 的操作（如删除用户）需要人在页面中确认
+- Color mode: `light` / `dark` / `system`
+- Brand palettes: several built-in palettes
+- UI components: built on ui-sdk, styled by `@repo/ui` and UnoCSS
+- Agent: `apps/web/src/lib/agent.ts` creates the ui-sdk agent bridge and registers it through WebMCP. Actions marked with `data-agent-confirm`, such as deleting a user, need a human to confirm on the page.
 
-字体已改为本地静态依赖，不再依赖构建期外网请求。
+Fonts are bundled as local packages, so builds do not fetch fonts over the network.
 
-## 国际化
+## Internationalization
 
-当前默认支持：
+Built-in locales:
 
 - `zh-CN`
 - `en-US`
 
-设计原则：
+Principles:
 
-- 前端文案走消息词典。
-- API 请求透传 `X-Locale`。
-- 后端异常消息按语言返回。
-- 系统角色名、权限 label 在前端映射翻译，不强依赖数据库种子语言。
+- UI text comes from message dictionaries.
+- API requests pass `X-Locale` through.
+- The server returns error messages in the requested language.
+- The frontend translates system role names and permission labels itself, so it does not depend on the language of the seed data.

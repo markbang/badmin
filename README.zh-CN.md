@@ -162,6 +162,8 @@ git push origin v0.1.0
 
 ## 文档
 
+文档仅提供英文版。
+
 - [文档总览](./docs/index.md)
 - [快速开始](./docs/getting-started.md)
 - [架构总览](./docs/architecture.md)

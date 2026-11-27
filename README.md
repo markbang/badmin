@@ -162,8 +162,6 @@ git push origin v0.1.0
 
 ## Documentation
 
-The docs are written in Chinese.
-
 - [Overview](./docs/index.md)
 - [Getting started](./docs/getting-started.md)
 - [Architecture](./docs/architecture.md)

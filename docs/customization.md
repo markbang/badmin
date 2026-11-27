@@ -1,111 +1,109 @@
 ---
-title: 定制与扩展
-description: 扩展语言、权限、模块、主题和数据库接入时应修改的关键位置。
+title: Customization
+description: Where to make changes when you add languages, permissions, modules, themes, or switch databases.
 ---
 
-## 新增语言
+## Add a language
 
-当前语言入口在：
+Languages are defined in:
 
 - `apps/web/src/lib/i18n.tsx`
 - `apps/web/src/lib/i18n/messages/zh-CN.ts`
 - `apps/web/src/lib/i18n/messages/en-US.ts`
 - `apps/server/src/lib/i18n.ts`
 
-新增语言时需要同步四处：
+A new language needs changes in four places:
 
-1. 前端消息词典。
-2. 前端语言列表与持久化逻辑。
-3. 后端错误翻译词典。
-4. 设置页语言切换选项。
+1. The frontend message dictionary.
+2. The frontend language list and persistence logic.
+3. The server error dictionary.
+4. The language options in Settings.
 
-原则上不要只做前端翻译，不做后端错误翻译，否则界面语言和接口报错会割裂。
+Translate the server errors along with the UI. Otherwise the UI and API errors will show different languages.
 
-## 新增权限点
+## Add a permission
 
-新增权限建议按这个顺序：
+1. Add the permission to `packages/contracts/src/permissions.ts`.
+2. Decide which system roles get it by default in `apps/server/src/lib/roles.ts`.
+3. Add its name to the frontend message dictionaries.
+4. Protect the server routes with `requirePermission(...)`.
+5. Protect the frontend routes or pages with `AuthGuard`.
 
-1. 在 `packages/contracts/src/permissions.ts` 增加权限定义。
-2. 在 `apps/server/src/lib/roles.ts` 决定哪些系统角色默认拥有它。
-3. 在前端消息词典中补权限名称翻译。
-4. 在后端路由中使用 `requirePermission(...)`。
-5. 在前端路由或页面中使用 `AuthGuard`。
+## Add a console module
 
-## 新增后台模块
+Follow the existing structure.
 
-新增一个管理模块时，建议保持现有结构：
-
-### 前端
+### Frontend
 
 - `src/routes/<module>.tsx`
 - `src/features/<module>/...`
-- `src/components` 中只放真正可复用的组件
+- Put only truly reusable components in `src/components`
 
-### 后端
+### Backend
 
 - `src/routes/<module>.ts`
 - `src/modules/<module>/<module>.service.ts`
 - `src/repositories/<module>-repository.ts`
 
-### 共享类型
+### Shared types
 
-- 把输入输出 schema 放到 `packages/contracts`
+- Put input and output schemas in `packages/contracts`
 
-这样能保证：
+This way:
 
-- 表单校验、接口类型和页面渲染使用同一份契约。
-- 模块边界清晰，不会把路由和数据库逻辑混在一起。
+- Form validation, API types, and page rendering share one contract.
+- Module boundaries stay clear, and routes never mix with database code.
 
-## 调整主题和品牌色
+## Change the theme and brand colors
 
-主题相关落点：
+Theme code lives in:
 
 - `apps/web/src/lib/theme.tsx`
 - `apps/web/uno.config.ts`
 - `packages/ui/src/styles/globals.css`
 
-可以调整的部分：
+You can change:
 
-- 明暗模式默认值
-- palette 列表
-- CSS 变量
-- 字体与阴影
+- The default color mode
+- The list of palettes
+- CSS variables
+- Fonts and shadows
 
-模板当前已经把字体改为本地静态依赖，构建不会再依赖外网字体服务。
+Fonts are bundled as local packages, so builds do not depend on an online font service.
 
-## 修改默认角色或种子数据
+## Change system roles or seed data
 
-种子逻辑在：
+Seed logic lives in:
 
 - `apps/server/src/db/seed.ts`
 - `apps/server/src/lib/roles.ts`
 
-如果你修改了系统角色蓝图：
+If you change the system role blueprints:
 
-- 重新执行 `bun run db:seed`
-- 保持 `slug` 稳定，避免已有环境角色关系紊乱
+- Run `bun run db:seed` again.
+- Keep each `slug` stable, or existing environments will lose their role links.
 
-## 替换数据库
+## Switch databases
 
-当前模板默认是 SQLite，原因是本地启动成本低，适合作为后台模板起点。
+SQLite is the default because it makes local setup cheap, which suits a template.
 
-如果你要切换到其他数据库：
+To switch to another database:
 
-1. 修改 Drizzle client 与配置。
-2. 重建 schema 与迁移。
-3. 检查 repository 中和方言相关的查询。
-4. 重新验证 seed、测试和 CI。
+1. Change the Drizzle client and config.
+2. Rebuild the schema and migrations.
+3. Check repository queries for dialect-specific code.
+4. Verify the seed, tests, and CI again.
 
-建议先保持契约层和服务层不动，只替换数据库接入与迁移体系。
+Leave the contracts and services alone at first, and only replace the database connection and migrations.
 
-## 接入新的业务字段
+## Add a business field
 
-以用户扩展字段为例，建议同步修改：
+For example, to add a field to users, change all of these together:
 
 1. `apps/server/src/db/schema.ts`
-2. Drizzle 迁移
+2. A Drizzle migration
 3. `packages/contracts/src/admin.ts`
-4. repository 的数据映射
-5. 前端表单与表格
+4. The repository's data mapping
+5. The frontend form and table
 
-不要只改数据库或只改前端，否则很容易出现类型与运行时数据不一致。
+Changing only the database or only the frontend makes types and runtime data drift apart.

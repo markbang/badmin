@@ -1,28 +1,28 @@
 ---
-title: 快速开始
-description: 本地启动 badmin、初始化数据库并排查常见启动问题。
+title: Getting started
+description: Run badmin locally, set up the database, and fix common startup problems.
 ---
 
-## 环境要求
+## Requirements
 
-- Bun `>= 1.4.5`（`apps/server` 直接运行在 Bun 上）
-- Node.js `>= 22.13`（Vite / Next.js 构建工具链使用）
-- Linux、macOS、WSL 均可
+- Bun `>= 1.4.5` (`apps/server` runs directly on Bun)
+- Node.js `>= 22.13` (used by the Vite and Next.js toolchains)
+- Linux, macOS, or WSL
 
-## 安装依赖
+## Install dependencies
 
 ```bash
 bun install
 ```
 
-## 初始化环境变量
+## Create env files
 
 ```bash
 cp apps/server/.env.example apps/server/.env
 cp apps/web/.env.example apps/web/.env
 ```
 
-### 服务端变量
+### Server variables
 
 `apps/server/.env`
 
@@ -38,14 +38,14 @@ SEED_ADMIN_EMAIL=admin@badmin.dev
 SEED_ADMIN_PASSWORD=ChangeMe123!
 ```
 
-关键项说明：
+Key variables:
 
-- `DB_FILE_NAME`：SQLite 文件路径。
-- `WEB_ORIGIN`：允许携带 Cookie 的前端地址。
-- `SESSION_SECRET`：必须替换成足够长的随机字符串。
-- `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD`：初始管理员账号。
+- `DB_FILE_NAME`: path to the SQLite file.
+- `WEB_ORIGIN`: the frontend origin allowed to send cookies.
+- `SESSION_SECRET`: replace with a long random string.
+- `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD`: the initial admin account.
 
-### 前端变量
+### Web variables
 
 `apps/web/.env`
 
@@ -53,74 +53,74 @@ SEED_ADMIN_PASSWORD=ChangeMe123!
 VITE_API_BASE_URL=http://localhost:4000
 ```
 
-也可以写成 `/api`：开发时由 Vite 代理到 `http://localhost:4000`，前端与接口同源，任意主机名都能访问。
+You can also set it to `/api`. In development, Vite proxies `/api` to `http://localhost:4000`, so the web app and the API share an origin and work under any hostname.
 
-## 初始化数据库
+## Set up the database
 
 ```bash
 bun run db:migrate
 bun run db:seed
 ```
 
-默认数据库文件位于 `apps/server/data/badmin.sqlite`。
+The database file is `apps/server/data/badmin.sqlite` by default.
 
-## 启动开发环境
+## Start the dev servers
 
 ```bash
 bun run dev
 ```
 
-启动后：
+Then open:
 
-- 前端：`http://localhost:3000`
-- 后端：`http://localhost:4000`
-- 文档站：`http://localhost:3001`
+- Web: `http://localhost:3000`
+- API: `http://localhost:4000`
+- Docs: `http://localhost:3001`
 
-## 默认管理员账号
+## Default admin account
 
-- 邮箱：`admin@badmin.dev`
-- 密码：`ChangeMe123!`
+- Email: `admin@badmin.dev`
+- Password: `ChangeMe123!`
 
-## 常用命令
+## Commands
 
 ```bash
-# 开发
+# Development
 bun run dev
 
-# 校验
+# Checks
 bun run lint
 bun run check
 bun run test
 bun run build
 
-# 数据库
+# Database
 bun run db:generate
 bun run db:migrate
 bun run db:seed
 bun run db:studio
 ```
 
-## 中英文与主题
+## Languages and themes
 
-- 默认支持 `zh-CN` 和 `en-US`
-- 设置页可以切换语言、明暗模式和品牌色盘
-- 前端请求会自动带 `X-Locale`
-- 服务端会根据 `X-Locale` 返回本地化错误消息
+- `zh-CN` and `en-US` are built in.
+- Settings lets you switch the language, color mode, and brand palette.
+- The web app sends `X-Locale` with every API request.
+- The server returns error messages in the language from `X-Locale`.
 
-## 常见启动问题
+## Troubleshooting
 
-### `GET /auth/session` 返回 `500`
+### `GET /auth/session` returns `500`
 
-优先检查以下几项：
+Check these first:
 
-1. 是否已经执行 `bun run db:migrate` 和 `bun run db:seed`。
-2. `apps/server/.env` 是否存在且 `SESSION_SECRET` 已填写。
-3. `WEB_ORIGIN` 与前端实际访问地址是否一致。
-4. `VITE_API_BASE_URL` 是否指向正确的后端地址。
-5. `apps/server/data/badmin.sqlite` 是否可写。
+1. You have run `bun run db:migrate` and `bun run db:seed`.
+2. `apps/server/.env` exists and `SESSION_SECRET` is set.
+3. `WEB_ORIGIN` matches the address you open the web app at.
+4. `VITE_API_BASE_URL` points to the right API address.
+5. `apps/server/data/badmin.sqlite` is writable.
 
-### 登录后马上掉会话
+### The session drops right after signing in
 
-- 检查 `SESSION_DOMAIN` 是否误填。
-- 本地开发通常保持 `SESSION_SECURE=false`。
-- 跨域调试时必须保证前端请求携带 Cookie，模板默认已在 API 客户端中处理。
+- Make sure `SESSION_DOMAIN` is not set to the wrong domain.
+- Keep `SESSION_SECURE=false` for local development.
+- Cross-origin requests must include cookies. The template's API client already does this.
