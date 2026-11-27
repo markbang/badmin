@@ -1,39 +1,24 @@
 import { useState } from 'react'
-import { Link, useLocation } from '@tanstack/react-router'
-import { Languages, Menu, Palette } from 'lucide-react'
-import { Avatar, AvatarFallback } from '@repo/ui/components/avatar'
-import { Badge } from '@repo/ui/components/badge'
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  breadcrumbLinkClassName,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
-} from '@repo/ui/components/breadcrumb'
+import { useLocation } from '@tanstack/react-router'
+import { Menu } from 'lucide-react'
 import {
   Drawer,
   DrawerContent,
   DrawerTitle,
   DrawerTrigger,
 } from '@repo/ui/components/drawer'
+import { Logo } from '@repo/ui/components/logo'
 import {
   NavigationContent,
-  getActiveNavigationItem,
-  getNavigationSummary,
   getVisibleNavigation,
 } from '@/components/admin-navigation'
-import { GsapPresence } from '@/components/gsap-presence'
-import { LocaleSwitcher } from '@/components/locale-switcher'
 import { useAuth } from '@/lib/auth'
-import { formatRoleReferenceName, useI18n } from '@/lib/i18n'
-import { paletteOptions, useTheme } from '@/lib/theme'
+import { useI18n } from '@/lib/i18n'
 
 export function AdminShell({ children }: { children: React.ReactNode }) {
   const { logout, user } = useAuth()
-  const { locale, t } = useI18n()
+  const { t } = useI18n()
   const location = useLocation()
-  const theme = useTheme()
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
 
   if (!user) {
@@ -46,133 +31,63 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     .join('')
     .slice(0, 2)
     .toUpperCase()
-
   const items = getVisibleNavigation(user.permissions)
-  const roleLabel =
-    user.roles
-      .map((role) => formatRoleReferenceName(locale, role))
-      .join(' / ') || t('admin.unassignedRole')
-  const themeLabel =
-    paletteOptions.find((option) => option.value === theme.palette)?.value ??
-    'default'
-  const currentPage = getActiveNavigationItem(location.pathname, items)
-  const currentSummary = t(getNavigationSummary(location.pathname))
+  const navigation = {
+    initials,
+    items,
+    pathname: location.pathname,
+    userName: user.name,
+  }
 
   return (
-    <div className="ambient-grid admin-shell min-h-screen bg-background text-foreground">
+    <div className="flex min-h-screen bg-background text-foreground">
       <a href="#main-content" className="skip-link">
         {t('admin.skipToContent')}
       </a>
 
-      <div className="flex min-h-screen w-full">
-        <aside className="nav-rail hidden lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-[320px] lg:shrink-0 lg:pr-5 xl:w-[340px]">
-          <NavigationContent
-            className="rounded-none border-y-0 border-l-0 shadow-none"
-            initials={initials}
-            items={items}
-            onLogout={() => void logout()}
-            pathname={location.pathname}
-            roleLabel={roleLabel}
-            userName={user.name}
-            userRoles={user.roles}
-          />
-        </aside>
+      <aside className="hidden border-r border-sidebar-border lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-56 lg:shrink-0">
+        <NavigationContent {...navigation} onLogout={() => void logout()} />
+      </aside>
 
-        <div className="flex min-w-0 flex-1 flex-col">
-          <header className="sticky top-0 z-30 border-b border-border/60 bg-background/78 backdrop-blur-xl">
-            <div className="flex min-h-18 items-center gap-3 px-4 py-3 lg:px-8">
-              <Drawer
-                side="left"
-                preventEdgeSwipe
-                open={mobileNavOpen}
-                onOpenChange={setMobileNavOpen}
-              >
-                <DrawerTrigger
-                  className="rounded-xl lg:hidden"
-                  aria-label={t('admin.openNavigation')}
-                >
-                  <Menu aria-hidden="true" />
-                </DrawerTrigger>
-                <DrawerContent className="p-4 lg:hidden">
-                  <DrawerTitle className="sr-only">
-                    {t('admin.navigation.title')}
-                  </DrawerTitle>
-                  <NavigationContent
-                    initials={initials}
-                    items={items}
-                    onNavigate={() => setMobileNavOpen(false)}
-                    onLogout={() => {
-                      setMobileNavOpen(false)
-                      void logout()
-                    }}
-                    pathname={location.pathname}
-                    roleLabel={roleLabel}
-                    userName={user.name}
-                    userRoles={user.roles}
-                  />
-                </DrawerContent>
-              </Drawer>
-
-              <div className="min-w-0 flex-1">
-                <Breadcrumb>
-                  <BreadcrumbList>
-                    <BreadcrumbItem>
-                      <Link to="/" className={breadcrumbLinkClassName}>
-                        {t('admin.console')}
-                      </Link>
-                    </BreadcrumbItem>
-                    {currentPage && currentPage.to !== '/' ? (
-                      <>
-                        <BreadcrumbSeparator />
-                        <BreadcrumbItem>
-                          <BreadcrumbPage>
-                            {t(currentPage.labelKey)}
-                          </BreadcrumbPage>
-                        </BreadcrumbItem>
-                      </>
-                    ) : null}
-                  </BreadcrumbList>
-                </Breadcrumb>
-                <p className="mt-2 truncate text-sm text-muted-foreground">
-                  {currentSummary}
-                </p>
-              </div>
-
-              <div className="hidden items-center gap-3 md:flex">
-                <div className="flex items-center gap-2 rounded-full border border-border/70 bg-card/80 px-3 py-2 shadow-sm">
-                  <Languages aria-hidden="true" className="text-muted-foreground" />
-                  <LocaleSwitcher className="h-8 min-w-28 border-0 bg-transparent px-0 shadow-none focus:ring-0" />
-                </div>
-                <Badge variant="outline" className="rounded-full px-3 py-1">
-                  <Palette aria-hidden="true" data-icon="inline-start" />
-                  {t(`theme.palette.${themeLabel}.label`)} /{' '}
-                  {t(`theme.mode.${theme.resolvedMode}`)}
-                </Badge>
-                <div className="flex items-center gap-3 rounded-full border border-border/70 bg-card/80 px-3 py-2 shadow-sm">
-                  <Avatar aria-hidden="true" className="size-9">
-                    <AvatarFallback>{initials}</AvatarFallback>
-                  </Avatar>
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-medium">{user.name}</p>
-                    <p className="truncate text-xs text-muted-foreground">
-                      {user.email}
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </header>
-
-          <main
-            id="main-content"
-            tabIndex={-1}
-            className="min-w-0 flex-1 px-4 py-4 outline-none lg:px-8 lg:py-6"
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="flex h-12 items-center gap-2 border-b border-border px-3 lg:hidden">
+          <Drawer
+            side="left"
+            preventEdgeSwipe
+            open={mobileNavOpen}
+            onOpenChange={setMobileNavOpen}
           >
-            <GsapPresence className="content-stage min-h-[calc(100vh-7.5rem)] rounded-xl border border-border/70 bg-background/70 p-4 xl:p-6">
-              {children}
-            </GsapPresence>
-          </main>
-        </div>
+            <DrawerTrigger
+              variant="ghost"
+              size="icon-sm"
+              aria-label={t('admin.openNavigation')}
+            >
+              <Menu aria-hidden="true" />
+            </DrawerTrigger>
+            <DrawerContent className="max-w-64">
+              <DrawerTitle className="sr-only">
+                {t('admin.navigation.title')}
+              </DrawerTitle>
+              <NavigationContent
+                {...navigation}
+                onNavigate={() => setMobileNavOpen(false)}
+                onLogout={() => {
+                  setMobileNavOpen(false)
+                  void logout()
+                }}
+              />
+            </DrawerContent>
+          </Drawer>
+          <Logo className="h-4 w-auto" />
+        </header>
+
+        <main
+          id="main-content"
+          tabIndex={-1}
+          className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 outline-none sm:px-6 lg:px-10 lg:py-10"
+        >
+          {children}
+        </main>
       </div>
     </div>
   )

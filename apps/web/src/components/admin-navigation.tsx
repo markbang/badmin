@@ -6,41 +6,35 @@ import {
   ShieldCheck,
   Users,
 } from 'lucide-react'
-import type { SessionUser } from '@repo/contracts'
 import { Avatar, AvatarFallback } from '@repo/ui/components/avatar'
-import { Button, buttonVariants } from '@repo/ui/components/button'
+import { Button } from '@repo/ui/components/button'
 import { Logo } from '@repo/ui/components/logo'
-import { Separator } from '@repo/ui/components/separator'
 import { cn } from '@repo/ui/lib/utils'
-import { formatRoleReferenceName, useI18n } from '@/lib/i18n'
+import { useI18n } from '@/lib/i18n'
 
 export const navigation = [
   {
     icon: LayoutDashboard,
     labelKey: 'navigation.dashboard',
     permission: 'dashboard:view',
-    summaryKey: 'navigation.summary.dashboard',
     to: '/',
   },
   {
     icon: Users,
     labelKey: 'navigation.users',
     permission: 'users:read',
-    summaryKey: 'navigation.summary.users',
     to: '/users',
   },
   {
     icon: ShieldCheck,
     labelKey: 'navigation.roles',
     permission: 'roles:read',
-    summaryKey: 'navigation.summary.roles',
     to: '/roles',
   },
   {
     icon: Palette,
     labelKey: 'navigation.settings',
     permission: 'settings:write',
-    summaryKey: 'navigation.summary.settings',
     to: '/settings',
   },
 ] as const
@@ -55,20 +49,6 @@ function isActivePath(pathname: string, target: string) {
   return pathname === target || pathname.startsWith(`${target}/`)
 }
 
-export function getActiveNavigationItem(
-  pathname: string,
-  items: ReadonlyArray<NavigationItem>,
-) {
-  return items.find((item) => isActivePath(pathname, item.to))
-}
-
-export function getNavigationSummary(pathname: string) {
-  return (
-    navigation.find((item) => isActivePath(pathname, item.to))?.summaryKey ??
-    navigation[0].summaryKey
-  )
-}
-
 export function getVisibleNavigation(permissionKeys: ReadonlyArray<string>) {
   return navigation.filter((item) => permissionKeys.includes(item.permission))
 }
@@ -80,9 +60,7 @@ export function NavigationContent({
   onNavigate,
   onLogout,
   pathname,
-  roleLabel,
   userName,
-  userRoles,
 }: {
   className?: string
   initials: string
@@ -90,37 +68,23 @@ export function NavigationContent({
   onNavigate?: () => void
   onLogout: () => void
   pathname: string
-  roleLabel: string
   userName: string
-  userRoles: SessionUser['roles']
 }) {
-  const { locale, t } = useI18n()
-  const currentRoleLabel =
-    userRoles
-      .map((role) => formatRoleReferenceName(locale, role))
-      .join(' / ') || roleLabel
+  const { t } = useI18n()
 
   return (
     <div
       className={cn(
-        'glass-panel flex h-full flex-col gap-6 rounded-xl border border-sidebar-border bg-sidebar px-5 py-6 text-sidebar-foreground shadow-panel',
+        'flex h-full w-full flex-col gap-6 bg-sidebar px-3 py-4 text-sidebar-foreground',
         className,
       )}
     >
-      <Logo className="h-8 w-auto self-start" />
-
-      <div className="rounded-xl border border-sidebar-border/80 bg-sidebar-foreground/5 p-4">
-        <p className="text-xs uppercase tracking-[0.12em] text-sidebar-foreground/60">
-          {t('admin.workspace')}
-        </p>
-        <p className="mt-3 text-lg font-medium">{t('admin.foundation')}</p>
-        <p className="mt-2 text-sm leading-6 text-sidebar-foreground/70">
-          {roleLabel}
-        </p>
-      </div>
+      <Link to="/" onClick={onNavigate} className="w-fit rounded-md px-2 py-1 outline-none focus-visible:ring-2 focus-visible:ring-ring/50">
+        <Logo className="h-5 w-auto" />
+      </Link>
 
       <nav
-        className="flex flex-1 flex-col gap-2"
+        className="flex flex-1 flex-col gap-0.5"
         aria-label={t('admin.mainNavigation')}
       >
         {items.map((item) => {
@@ -134,40 +98,28 @@ export function NavigationContent({
               aria-current={active ? 'page' : undefined}
               onClick={onNavigate}
               className={cn(
-                buttonVariants({ variant: active ? 'secondary' : 'ghost' }),
-                'h-11 justify-start rounded-xl px-4 text-left text-sm',
-                active &&
-                  'bg-sidebar-foreground text-sidebar shadow-halo hover:bg-sidebar-foreground',
-                !active &&
-                  'text-sidebar-foreground/76 hover:bg-sidebar-foreground/10 hover:text-sidebar-foreground',
+                'flex h-8 items-center gap-2.5 rounded-md px-2 text-sm transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring/50',
+                active
+                  ? 'bg-foreground/[0.06] font-medium text-foreground'
+                  : 'text-muted-foreground hover:bg-foreground/[0.04] hover:text-foreground',
               )}
             >
-              <Icon aria-hidden="true" data-icon="inline-start" />
+              <Icon aria-hidden="true" className="size-4 shrink-0" />
               {t(item.labelKey)}
             </Link>
           )
         })}
       </nav>
 
-      <Separator className="bg-sidebar-border" />
-
-      <div className="flex items-center gap-3">
-        <Avatar
-          aria-hidden="true"
-          className="size-11 border border-sidebar-border bg-sidebar-foreground/5"
-        >
-          <AvatarFallback>{initials}</AvatarFallback>
+      <div className="flex items-center gap-2 px-2">
+        <Avatar aria-hidden="true" className="size-6">
+          <AvatarFallback className="text-xs">{initials}</AvatarFallback>
         </Avatar>
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-medium">{userName}</p>
-          <p className="truncate text-xs text-sidebar-foreground/60">
-            {t('admin.currentRole', { role: currentRoleLabel })}
-          </p>
-        </div>
+        <p className="min-w-0 flex-1 truncate text-sm">{userName}</p>
         <Button
           variant="ghost"
-          size="icon"
-          className="rounded-xl text-sidebar-foreground/70 hover:bg-sidebar-foreground/10 hover:text-sidebar-foreground"
+          size="icon-sm"
+          className="text-muted-foreground"
           aria-label={t('admin.logout')}
           onClick={onLogout}
         >

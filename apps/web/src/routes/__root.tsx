@@ -5,7 +5,6 @@ import {
   createRootRoute,
 } from '@tanstack/react-router'
 import { Toaster } from 'sonner'
-import '@unocss/reset/tailwind.css'
 import { AgentConfirmDialog } from '@/components/agent-confirm-dialog'
 import { AuthProvider } from '@/lib/auth'
 import { I18nProvider, LOCALE_SCRIPT } from '@/lib/i18n'

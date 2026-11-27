@@ -7,16 +7,8 @@ import type {
 } from '@repo/contracts'
 import { Button } from '@repo/ui/components/button'
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@repo/ui/components/card'
-import {
   Field,
   FieldContent,
-  FieldDescription,
   FieldError,
   FieldGroup,
   FieldLabel,
@@ -125,127 +117,106 @@ export function RoleForm(props: RoleFormProps) {
   }
 
   return (
-    <Card
-      data-gsap="reveal"
-      className="border-border/70 bg-card shadow-none"
-    >
-      <CardHeader>
-        <CardTitle className="font-display text-xl">
-          {editing ? t('roles.form.editTitle') : t('roles.form.createTitle')}
-        </CardTitle>
-        <CardDescription className="leading-6">
-          {t('roles.form.description')}
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <form noValidate className="flex flex-col gap-6" onSubmit={submit}>
-          <FieldGroup>
-            <Field invalid={Boolean(fieldErrors.name)}>
-              <FieldLabel>
-                {t('roles.form.name')}
-              </FieldLabel>
-              <FieldContent>
-                <Input
-                  ref={nameRef}
-                  name="name"
-                  autoComplete="off"
-                  value={name}
-                  disabled={props.disabled}
-                  onValueChange={setName}
-                />
-                <FieldError>{fieldErrors.name}</FieldError>
-              </FieldContent>
-            </Field>
+    <form noValidate className="flex flex-col gap-6" onSubmit={submit}>
+      <FieldGroup>
+        <Field invalid={Boolean(fieldErrors.name)}>
+          <FieldLabel>
+            {t('roles.form.name')}
+          </FieldLabel>
+          <FieldContent>
+            <Input
+              ref={nameRef}
+              name="name"
+              autoComplete="off"
+              value={name}
+              disabled={props.disabled}
+              onValueChange={setName}
+            />
+            <FieldError>{fieldErrors.name}</FieldError>
+          </FieldContent>
+        </Field>
 
-            <Field invalid={Boolean(fieldErrors.slug)}>
-              <FieldLabel>
-                {t('roles.form.slug')}
-              </FieldLabel>
-              <FieldContent>
-                <Input
-                  ref={slugRef}
-                  name="slug"
-                  autoComplete="off"
-                  autoCapitalize="none"
-                  spellCheck={false}
-                  value={slug}
-                  disabled={
-                    props.disabled || Boolean(props.selectedRole?.isSystem)
-                  }
-                  onValueChange={setSlug}
-                />
-                <FieldDescription>
-                  {t('roles.form.slugHint')}
-                </FieldDescription>
-                <FieldError>{fieldErrors.slug}</FieldError>
-              </FieldContent>
-            </Field>
+        <Field invalid={Boolean(fieldErrors.slug)}>
+          <FieldLabel>
+            {t('roles.form.slug')}
+          </FieldLabel>
+          <FieldContent>
+            <Input
+              ref={slugRef}
+              name="slug"
+              autoComplete="off"
+              autoCapitalize="none"
+              spellCheck={false}
+              value={slug}
+              disabled={
+                props.disabled || Boolean(props.selectedRole?.isSystem)
+              }
+              onValueChange={setSlug}
+            />
+            <FieldError>{fieldErrors.slug}</FieldError>
+          </FieldContent>
+        </Field>
 
-            <Field invalid={Boolean(fieldErrors.description)}>
-              <FieldLabel>
-                {t('roles.form.descriptionLabel')}
-              </FieldLabel>
-              <FieldContent>
-                <Textarea
-                  ref={descriptionRef}
-                  name="description"
-                  autoComplete="off"
-                  disabled={props.disabled}
-                  value={description}
-                  onValueChange={setDescription}
-                />
-                <FieldError>
-                  {fieldErrors.description}
-                </FieldError>
-              </FieldContent>
-            </Field>
+        <Field invalid={Boolean(fieldErrors.description)}>
+          <FieldLabel>
+            {t('roles.form.descriptionLabel')}
+          </FieldLabel>
+          <FieldContent>
+            <Textarea
+              ref={descriptionRef}
+              name="description"
+              autoComplete="off"
+              disabled={props.disabled}
+              value={description}
+              onValueChange={setDescription}
+            />
+            <FieldError>
+              {fieldErrors.description}
+            </FieldError>
+          </FieldContent>
+        </Field>
 
-            <Field invalid={Boolean(fieldErrors.permissions)}>
-              <FieldLabel id="role-permissions-label">
-                {t('roles.form.permissions')}
-              </FieldLabel>
-              <FieldContent>
-                <ToggleGroup
-                  aria-labelledby="role-permissions-label"
-                  controller={permissionsController}
-                  multiple
-                  value={permissionKeys}
-                  disabled={props.disabled}
-                  onValueChange={setPermissionKeys}
-                  className="flex w-full flex-wrap gap-2"
+        <Field invalid={Boolean(fieldErrors.permissions)}>
+          <FieldLabel id="role-permissions-label">
+            {t('roles.form.permissions')}
+          </FieldLabel>
+          <FieldContent>
+            <ToggleGroup
+              aria-labelledby="role-permissions-label"
+              controller={permissionsController}
+              multiple
+              value={permissionKeys}
+              disabled={props.disabled}
+              onValueChange={setPermissionKeys}
+              className="flex w-full flex-wrap gap-2"
+            >
+              {props.permissions.map((permission) => (
+                <ToggleGroupItem
+                  key={permission.key}
+                  value={permission.key}
                 >
-                  {props.permissions.map((permission) => (
-                    <ToggleGroupItem
-                      key={permission.key}
-                      value={permission.key}
-                    >
-                      {formatPermissionLabel(locale, permission)}
-                    </ToggleGroupItem>
-                  ))}
-                </ToggleGroup>
-                <FieldDescription>
-                  {t('roles.form.permissionsHint')}
-                </FieldDescription>
-                <FieldError>
-                  {fieldErrors.permissions}
-                </FieldError>
-              </FieldContent>
-            </Field>
-          </FieldGroup>
+                  {formatPermissionLabel(locale, permission)}
+                </ToggleGroupItem>
+              ))}
+            </ToggleGroup>
+            <FieldError>
+              {fieldErrors.permissions}
+            </FieldError>
+          </FieldContent>
+        </Field>
+      </FieldGroup>
 
-          <Button
-            type="submit"
-            className="rounded-xl"
-            disabled={props.disabled || submitting}
-          >
-            {submitting
-              ? t('roles.form.submitting')
-              : editing
-                ? t('roles.form.submitUpdate')
-                : t('roles.form.submitCreate')}
-          </Button>
-        </form>
-      </CardContent>
-    </Card>
+      <Button
+        type="submit"
+        className="self-end"
+        disabled={props.disabled || submitting}
+      >
+        {submitting
+          ? t('roles.form.submitting')
+          : editing
+            ? t('roles.form.submitUpdate')
+            : t('roles.form.submitCreate')}
+      </Button>
+    </form>
   )
 }

@@ -5,14 +5,6 @@ import type {
   UserDetail,
   UserListQuery,
 } from '@repo/contracts'
-import { Badge } from '@repo/ui/components/badge'
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@repo/ui/components/card'
 import { Checkbox, CheckboxGroup } from '@repo/ui/components/checkbox'
 import {
   Menu,
@@ -21,22 +13,7 @@ import {
   MenuSeparator,
   MenuTrigger,
 } from '@repo/ui/components/menu'
-import {
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from '@repo/ui/components/empty'
-import {
-  Pagination as Pager,
-  PaginationContent,
-  PaginationEllipsis,
-  PaginationItem,
-  PaginationLink,
-  PaginationNext,
-  PaginationPrevious,
-} from '@repo/ui/components/pagination'
+import { Empty, EmptyHeader, EmptyTitle } from '@repo/ui/components/empty'
 import { Input } from '@repo/ui/components/input'
 import {
   Select,
@@ -52,12 +29,12 @@ import {
   TableHeader,
   TableRow,
 } from '@repo/ui/components/table'
-import { MoreHorizontal, Search, Users } from 'lucide-react'
+import { MoreHorizontal, Search } from 'lucide-react'
 import { ConfirmDialog } from '@/components/confirm-dialog'
+import { ListPagination } from '@/components/list-pagination'
 import { UserResetPasswordDialog } from '@/features/users/user-reset-password-dialog'
 import { formatDateTime } from '@/lib/format'
 import { formatRoleReferenceName, useI18n } from '@/lib/i18n'
-import { buildPaginationItems } from '@/lib/pagination'
 
 interface UserTableProps {
   canWrite: boolean
@@ -198,340 +175,200 @@ export function UserTable(props: UserTableProps) {
 
   return (
     <>
-      <Card
-        data-gsap="reveal"
-        className="border-border/70 bg-card shadow-none"
-      >
-        <CardHeader className="gap-4">
-          <div className="flex flex-col gap-2 xl:flex-row xl:items-end xl:justify-between">
-            <div>
-              <CardTitle className="font-display text-xl">
-                {t('users.table.title')}
-              </CardTitle>
-              <CardDescription className="leading-6">
-                {t('users.table.description')}
-              </CardDescription>
-            </div>
-            <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-              <span className="tabular-nums">
-                {t('users.table.total', { total: props.pagination.total })}
-              </span>
-              {props.loading ? (
-                <span role="status" aria-live="polite">
-                  {t('common.refreshing')}
-                </span>
-              ) : null}
-            </div>
+      <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+          <div className="relative sm:w-72">
+            <Search
+              aria-hidden="true"
+              className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
+            />
+            <Input
+              aria-label={t('users.filter.search')}
+              className="pl-8"
+              name="userSearch"
+              autoComplete="off"
+              placeholder={t('users.filter.search')}
+              type="search"
+              value={props.query.q}
+              onValueChange={(value) =>
+                props.onQueryChange(nextQuery(props.query, { page: 1, q: value }))
+              }
+            />
           </div>
+          <Select
+            items={statusOptions}
+            value={props.query.status}
+            onValueChange={(value) =>
+              value
+                ? props.onQueryChange(
+                    nextQuery(props.query, { page: 1, status: value }),
+                  )
+                : null
+            }
+          >
+            <SelectTrigger aria-label={t('users.filter.status')} />
+            <SelectContent>
+              {statusOptions.map((option) => (
+                <SelectItem key={option.value} value={option.value}>
+                  {option.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
 
-          <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
-            <div className="flex flex-1 flex-col gap-3 md:flex-row">
-              <label className="relative flex-1">
-                <span className="sr-only">{t('users.filter.search')}</span>
-                <Search
-                  aria-hidden="true"
-                  className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
-                />
-                <Input
-                  className="h-10 rounded-lg bg-background pl-10"
-                  name="userSearch"
-                  autoComplete="off"
-                  placeholder={t('users.filter.search')}
-                  type="search"
-                  value={props.query.q}
-                  onValueChange={(value) =>
-                    props.onQueryChange(
-                      nextQuery(props.query, {
-                        page: 1,
-                        q: value,
-                      }),
-                    )
-                  }
-                />
-              </label>
-
-              <Select
-                items={statusOptions}
-                value={props.query.status}
-                onValueChange={(value) =>
-                  value
-                    ? props.onQueryChange(
-                        nextQuery(props.query, { page: 1, status: value }),
-                      )
-                    : null
-                }
-              >
-                <SelectTrigger
-                  aria-label={t('users.filter.status')}
-                  className="h-10 w-full rounded-lg md:w-44"
-                />
-                <SelectContent>
-                  {statusOptions.map((option) => (
-                    <SelectItem key={option.value} value={option.value}>
-                      {option.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            {props.canWrite ? (
-              <div className="flex items-center gap-2 rounded-lg border border-border/70 bg-background px-3 py-2">
-                <span className="font-mono text-sm text-muted-foreground tabular-nums">
+          {props.canWrite ? (
+            <div className="flex items-center gap-3 sm:ml-auto">
+              {selectedCount > 0 ? (
+                <span className="text-sm text-muted-foreground tabular-nums">
                   {t('users.table.selected', { count: selectedCount })}
                 </span>
-                <Menu>
-                  <MenuTrigger
-                    variant="outline"
-                    disabled={selectedCount === 0 || pendingAction !== null}
-                  >
-                    {t('users.table.bulkActions')}
-                  </MenuTrigger>
-                  <MenuContent>
-                    <MenuItem onSelect={() => void runBatchAction('activate')}>
-                      {t('users.table.bulkActivate')}
-                    </MenuItem>
-                    <MenuItem onSelect={() => void runBatchAction('disable')}>
-                      {t('users.table.bulkDisable')}
-                    </MenuItem>
-                    <MenuItem
-                      onSelect={() => void runBatchAction('revoke-sessions')}
-                    >
-                      {t('users.table.bulkRevoke')}
-                    </MenuItem>
-                    <MenuSeparator />
-                    <MenuItem
-                      destructive
-                      onSelect={() => void runBatchAction('delete')}
-                    >
-                      {t('users.table.bulkDelete')}
-                    </MenuItem>
-                  </MenuContent>
-                </Menu>
-              </div>
-            ) : null}
-          </div>
-        </CardHeader>
-
-        <CardContent className="flex flex-col gap-4">
-          {props.items.length === 0 ? (
-            <Empty className="min-h-[260px] rounded-xl border-border bg-background">
-              <EmptyHeader>
-                <EmptyMedia variant="icon">
-                  <Users aria-hidden="true" />
-                </EmptyMedia>
-                <EmptyTitle>{t('users.table.emptyTitle')}</EmptyTitle>
-                <EmptyDescription>
-                  {t('users.table.emptyDescription')}
-                </EmptyDescription>
-              </EmptyHeader>
-            </Empty>
-          ) : (
-            <>
-              <CheckboxGroup
-                aria-label={t('users.table.selection')}
-                value={selectedIds}
-                onValueChange={setSelectedIds}
-                allValues={currentPageIds}
-              >
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      {props.canWrite ? (
-                        <TableHead className="w-12">
-                          <Checkbox
-                            aria-label={t('users.table.selectAll')}
-                            parent
-                          />
-                        </TableHead>
-                      ) : null}
-                      <TableHead className="min-w-52">
-                        {t('users.table.user')}
-                      </TableHead>
-                      <TableHead className="min-w-48">
-                        {t('users.table.roles')}
-                      </TableHead>
-                      <TableHead>{t('users.table.status')}</TableHead>
-                      <TableHead className="min-w-40">
-                        {t('users.table.lastLogin')}
-                      </TableHead>
-                      <TableHead className="text-right">
-                        {t('users.table.actions')}
-                      </TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {props.items.map((item) => (
-                      <TableRow data-gsap="row" key={item.id}>
-                        {props.canWrite ? (
-                          <TableCell>
-                            <Checkbox
-                              aria-label={t('users.table.selectOne', {
-                                name: item.name,
-                              })}
-                              value={item.id}
-                            />
-                          </TableCell>
-                        ) : null}
-                        <TableCell>
-                          <div className="flex min-w-0 flex-col">
-                            <span className="max-w-56 truncate font-medium">
-                              {item.name}
-                            </span>
-                            <span className="max-w-56 truncate text-muted-foreground">
-                              {item.email}
-                            </span>
-                          </div>
-                        </TableCell>
-                        <TableCell className="max-w-64 truncate">
-                          {item.roles
-                            .map((role) => formatRoleReferenceName(locale, role))
-                            .join(' / ')}
-                        </TableCell>
-                        <TableCell>
-                          <Badge
-                            variant={
-                              item.status === 'active' ? 'secondary' : 'outline'
-                            }
-                          >
-                            {t(`users.status.${item.status}` as const)}
-                          </Badge>
-                        </TableCell>
-                        <TableCell className="tabular-nums">
-                          {formatDateTime(item.lastLoginAt, locale) ??
-                            t('common.notLoggedInYet')}
-                        </TableCell>
-                        <TableCell className="text-right">
-                          {props.canWrite ? (
-                            <Menu>
-                              <MenuTrigger
-                                size="icon-sm"
-                                aria-label={t('users.table.openMenu', {
-                                  name: item.name,
-                                })}
-                              >
-                                <MoreHorizontal aria-hidden="true" />
-                              </MenuTrigger>
-                              <MenuContent>
-                                <MenuItem onSelect={() => props.onEdit(item)}>
-                                  {t('users.table.edit')}
-                                </MenuItem>
-                                <MenuItem onSelect={() => setResetUser(item)}>
-                                  {t('users.table.resetPassword')}
-                                </MenuItem>
-                                <MenuItem
-                                  onSelect={() => void revokeSessions(item)}
-                                >
-                                  {t('users.table.revokeSessions')}
-                                </MenuItem>
-                                <MenuSeparator />
-                                <MenuItem
-                                  destructive
-                                  onSelect={() => setDeleteUser(item)}
-                                >
-                                  {t('users.table.delete')}
-                                </MenuItem>
-                              </MenuContent>
-                            </Menu>
-                          ) : (
-                            <span className="text-sm text-muted-foreground">
-                              {t('common.readOnly')}
-                            </span>
-                          )}
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </CheckboxGroup>
-
-              <div className="flex flex-col gap-3 border-t border-border/70 pt-4 md:flex-row md:items-center md:justify-between">
-                <p className="text-sm text-muted-foreground tabular-nums">
-                  {t('common.pagination', {
-                    page: props.pagination.page,
-                    pageSize: props.pagination.pageSize,
-                    totalPages: props.pagination.totalPages,
-                  })}
-                </p>
-
-                <Pager
-                  aria-label={t('common.pagination.label')}
-                  className="mx-0 w-auto justify-end"
+              ) : null}
+              <Menu>
+                <MenuTrigger
+                  variant="outline"
+                  disabled={selectedCount === 0 || pendingAction !== null}
                 >
-                  <PaginationContent>
-                    <PaginationItem>
-                      <PaginationPrevious
-                        aria-label={t('common.pagination.previousAria')}
-                        disabled={props.pagination.page === 1}
-                        onClick={() =>
-                          props.onQueryChange(
-                            nextQuery(props.query, {
-                              page: Math.max(1, props.pagination.page - 1),
-                            }),
-                          )
-                        }
-                      >
-                        {t('common.pagination.previous')}
-                      </PaginationPrevious>
-                    </PaginationItem>
+                  {t('users.table.bulkActions')}
+                </MenuTrigger>
+                <MenuContent>
+                  <MenuItem onSelect={() => void runBatchAction('activate')}>
+                    {t('users.table.bulkActivate')}
+                  </MenuItem>
+                  <MenuItem onSelect={() => void runBatchAction('disable')}>
+                    {t('users.table.bulkDisable')}
+                  </MenuItem>
+                  <MenuItem
+                    onSelect={() => void runBatchAction('revoke-sessions')}
+                  >
+                    {t('users.table.bulkRevoke')}
+                  </MenuItem>
+                  <MenuSeparator />
+                  <MenuItem
+                    destructive
+                    onSelect={() => void runBatchAction('delete')}
+                  >
+                    {t('users.table.bulkDelete')}
+                  </MenuItem>
+                </MenuContent>
+              </Menu>
+            </div>
+          ) : null}
+        </div>
 
-                    {buildPaginationItems(
-                      props.pagination.page,
-                      props.pagination.totalPages,
-                    ).map((value, index) => (
-                      <PaginationItem key={`${value}-${index}`}>
-                        {value === 'ellipsis' ? (
-                          <PaginationEllipsis>
-                            {t('common.pagination.more')}
-                          </PaginationEllipsis>
-                        ) : (
-                          <PaginationLink
-                            aria-label={t(
-                              value === props.pagination.page
-                                ? 'common.pagination.currentPage'
-                                : 'common.pagination.page',
-                              { page: value },
-                            )}
-                            isActive={value === props.pagination.page}
-                            onClick={() =>
-                              props.onQueryChange(
-                                nextQuery(props.query, { page: value }),
-                              )
-                            }
+        {props.items.length === 0 ? (
+          <Empty className="min-h-48">
+            <EmptyHeader>
+              <EmptyTitle>{t('users.table.emptyTitle')}</EmptyTitle>
+            </EmptyHeader>
+          </Empty>
+        ) : (
+          <CheckboxGroup
+            aria-label={t('users.table.selection')}
+            value={selectedIds}
+            onValueChange={setSelectedIds}
+            allValues={currentPageIds}
+          >
+            <Table aria-busy={props.loading}>
+              <TableHeader>
+                <TableRow>
+                  {props.canWrite ? (
+                    <TableHead>
+                      <Checkbox aria-label={t('users.table.selectAll')} parent />
+                    </TableHead>
+                  ) : null}
+                  <TableHead>{t('users.table.user')}</TableHead>
+                  <TableHead>{t('users.table.roles')}</TableHead>
+                  <TableHead>{t('users.table.status')}</TableHead>
+                  <TableHead>{t('users.table.lastLogin')}</TableHead>
+                  <TableHead>
+                    <span className="sr-only">{t('users.table.actions')}</span>
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {props.items.map((item) => (
+                  <TableRow key={item.id}>
+                    {props.canWrite ? (
+                      <TableCell>
+                        <Checkbox
+                          aria-label={t('users.table.selectOne', {
+                            name: item.name,
+                          })}
+                          value={item.id}
+                        />
+                      </TableCell>
+                    ) : null}
+                    <TableCell>
+                      <div className="flex min-w-0 flex-col">
+                        <span className="max-w-56 truncate font-medium">
+                          {item.name}
+                        </span>
+                        <span className="max-w-56 truncate text-muted-foreground">
+                          {item.email}
+                        </span>
+                      </div>
+                    </TableCell>
+                    <TableCell className="max-w-64 truncate">
+                      {item.roles
+                        .map((role) => formatRoleReferenceName(locale, role))
+                        .join(' / ')}
+                    </TableCell>
+                    <TableCell
+                      className={
+                        item.status === 'active' ? undefined : 'text-muted-foreground'
+                      }
+                    >
+                      {t(`users.status.${item.status}` as const)}
+                    </TableCell>
+                    <TableCell className="text-muted-foreground tabular-nums">
+                      {formatDateTime(item.lastLoginAt, locale) ??
+                        t('common.notLoggedInYet')}
+                    </TableCell>
+                    <TableCell className="w-10 text-right">
+                      {props.canWrite ? (
+                        <Menu>
+                          <MenuTrigger
+                            size="icon-sm"
+                            aria-label={t('users.table.openMenu', {
+                              name: item.name,
+                            })}
                           >
-                            {value}
-                          </PaginationLink>
-                        )}
-                      </PaginationItem>
-                    ))}
+                            <MoreHorizontal aria-hidden="true" />
+                          </MenuTrigger>
+                          <MenuContent>
+                            <MenuItem onSelect={() => props.onEdit(item)}>
+                              {t('users.table.edit')}
+                            </MenuItem>
+                            <MenuItem onSelect={() => setResetUser(item)}>
+                              {t('users.table.resetPassword')}
+                            </MenuItem>
+                            <MenuItem onSelect={() => void revokeSessions(item)}>
+                              {t('users.table.revokeSessions')}
+                            </MenuItem>
+                            <MenuSeparator />
+                            <MenuItem
+                              destructive
+                              onSelect={() => setDeleteUser(item)}
+                            >
+                              {t('users.table.delete')}
+                            </MenuItem>
+                          </MenuContent>
+                        </Menu>
+                      ) : null}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </CheckboxGroup>
+        )}
 
-                    <PaginationItem>
-                      <PaginationNext
-                        aria-label={t('common.pagination.nextAria')}
-                        disabled={
-                          props.pagination.page === props.pagination.totalPages
-                        }
-                        onClick={() =>
-                          props.onQueryChange(
-                            nextQuery(props.query, {
-                              page: Math.min(
-                                props.pagination.totalPages,
-                                props.pagination.page + 1,
-                              ),
-                            }),
-                          )
-                        }
-                      >
-                        {t('common.pagination.next')}
-                      </PaginationNext>
-                    </PaginationItem>
-                  </PaginationContent>
-                </Pager>
-              </div>
-            </>
-          )}
-        </CardContent>
-      </Card>
+        <ListPagination
+          page={props.pagination.page}
+          totalPages={props.pagination.totalPages}
+          onPageChange={(page) => props.onQueryChange(nextQuery(props.query, { page }))}
+        />
+      </div>
 
       <UserResetPasswordDialog
         loading={pendingAction === `password:${resetUser?.id ?? ''}`}

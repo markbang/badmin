@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { Plus } from 'lucide-react'
 import { toast } from 'sonner'
 import type {
   CreateRoleInput,
@@ -7,7 +8,14 @@ import type {
   RoleListQuery,
   UpdateRoleInput,
 } from '@repo/contracts'
-import { LoadingCard } from '@/components/loading-card'
+import { Button } from '@repo/ui/components/button'
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from '@repo/ui/components/dialog'
+import { LoadingState } from '@/components/loading-state'
 import { PageHeading } from '@/components/page-heading'
 import { RoleForm } from '@/features/roles/role-form'
 import { RoleList } from '@/features/roles/role-list'
@@ -64,6 +72,7 @@ export function RoleManagement() {
     totalPages: 1,
   })
   const [selectedRole, setSelectedRole] = useState<RoleDetail | null>(null)
+  const [formOpen, setFormOpen] = useState(false)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const requestIdRef = useRef(0)
@@ -143,6 +152,7 @@ export function RoleManagement() {
         toast.success(t('roles.created'))
       }
 
+      setFormOpen(false)
       setSelectedRole(null)
       await refreshAfterMutation(1)
     } catch (cause) {
@@ -170,45 +180,61 @@ export function RoleManagement() {
     }
   }
 
+  function openForm(role: RoleDetail | null) {
+    setSelectedRole(role)
+    setFormOpen(true)
+  }
+
   return (
     <div className="flex flex-col gap-8">
       <PageHeading
         title={t('roles.title')}
-        description={t('roles.description')}
+        actions={
+          canWrite ? (
+            <Button onClick={() => openForm(null)}>
+              <Plus aria-hidden="true" data-icon="inline-start" />
+              {t('roles.new')}
+            </Button>
+          ) : null
+        }
       />
 
-      {loading && roles.length === 0 ? (
-        <div className="grid gap-4 xl:grid-cols-[420px_1fr]">
-          <LoadingCard />
-          <LoadingCard />
-        </div>
-      ) : error ? (
-        <div
-          data-gsap="reveal"
-          className="rounded-xl border border-destructive/30 bg-destructive/10 px-5 py-4 text-sm text-destructive"
-        >
+      {error ? (
+        <p role="alert" className="text-sm text-destructive">
           {error}
-        </div>
+        </p>
+      ) : loading && roles.length === 0 ? (
+        <LoadingState />
       ) : (
-        <div data-gsap="reveal" className="grid gap-4 xl:grid-cols-[420px_1fr]">
+        <RoleList
+          canWrite={canWrite}
+          items={roles}
+          loading={loading}
+          pagination={pagination}
+          query={query}
+          onDelete={deleteRole}
+          onEdit={openForm}
+          onQueryChange={setQuery}
+        />
+      )}
+
+      <Dialog open={formOpen} onOpenChange={setFormOpen}>
+        <DialogContent closeLabel={t('common.closeDialog')}>
+          <DialogHeader>
+            <DialogTitle>
+              {selectedRole
+                ? t('roles.form.editTitle')
+                : t('roles.form.createTitle')}
+            </DialogTitle>
+          </DialogHeader>
           <RoleForm
             disabled={!canWrite}
             permissions={permissions}
             selectedRole={selectedRole}
             onSubmit={saveRole}
           />
-          <RoleList
-            canWrite={canWrite}
-            items={roles}
-            loading={loading}
-            pagination={pagination}
-            query={query}
-            onDelete={deleteRole}
-            onEdit={setSelectedRole}
-            onQueryChange={setQuery}
-          />
-        </div>
-      )}
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }

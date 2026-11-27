@@ -1,18 +1,8 @@
 import { useRef, useState } from 'react'
 import { Navigate } from '@tanstack/react-router'
-import { ArrowRight, Languages } from 'lucide-react'
 import { Button } from '@repo/ui/components/button'
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@repo/ui/components/card'
-import {
   Field,
-  FieldContent,
-  FieldDescription,
   FieldError,
   FieldGroup,
   FieldLabel,
@@ -20,7 +10,6 @@ import {
 import { Input } from '@repo/ui/components/input'
 import { Logo } from '@repo/ui/components/logo'
 import { LocaleSwitcher } from '@/components/locale-switcher'
-import { GsapPresence } from '@/components/gsap-presence'
 import { ApiError } from '@/lib/api'
 import { useAuth } from '@/lib/auth'
 import { useI18n } from '@/lib/i18n'
@@ -76,106 +65,57 @@ export function LoginForm() {
   }
 
   return (
-    <div className="ambient-grid flex min-h-screen items-center bg-background px-4 py-6">
-      <GsapPresence className="mx-auto w-full max-w-md">
-          <Card
-            data-gsap="reveal"
-            className="mx-auto flex w-full items-center justify-center border-border/70 bg-card shadow-panel"
-          >
-            <CardHeader className="w-full gap-3">
-              <div className="mb-1 flex items-center justify-between gap-3">
-                <h1>
-                  <Logo className="h-8 w-auto" />
-                </h1>
-                <div className="flex items-center gap-2 rounded-full border border-border/70 bg-background px-2.5 py-1.5">
-                  <Languages
-                    aria-hidden="true"
-                    className="text-muted-foreground"
-                  />
-                  <LocaleSwitcher className="h-8 min-w-24 border-0 bg-transparent px-0 shadow-none focus:ring-0 sm:min-w-28" />
-                </div>
-              </div>
-              <CardTitle className="font-display text-2xl">
-                {t('login.cardTitle')}
-              </CardTitle>
-              <CardDescription className="text-sm leading-6">
-                {t('login.cardDescription')}
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="w-full">
-              <form
-                noValidate
-                className="flex flex-col gap-6"
-                onSubmit={onSubmit}
-              >
-                <FieldGroup>
-                  <Field invalid={Boolean(fieldErrors.email)}>
-                    <FieldLabel>{t('login.email')}</FieldLabel>
-                    <FieldContent>
-                      <Input
-                        ref={emailRef}
-                        name="email"
-                        type="email"
-                        autoComplete="username"
-                        autoCapitalize="none"
-                        spellCheck={false}
-                        value={email}
-                        onValueChange={setEmail}
-                      />
-                      <FieldDescription>
-                        {t('login.emailHint')}
-                      </FieldDescription>
-                      <FieldError>
-                        {fieldErrors.email}
-                      </FieldError>
-                    </FieldContent>
-                  </Field>
+    <div className="relative flex min-h-screen flex-col items-center justify-center bg-background px-4 py-10">
+      <LocaleSwitcher className="absolute top-4 right-4 border-transparent" />
+      <div className="flex w-full max-w-xs flex-col gap-8">
+        <h1 className="flex flex-col items-center gap-6 text-center">
+          <Logo className="h-7 w-auto" />
+          <span className="text-lg font-semibold tracking-tight">
+            {t('login.cardTitle')}
+          </span>
+        </h1>
+        <form noValidate className="flex flex-col gap-6" onSubmit={onSubmit}>
+          <FieldGroup>
+            <Field invalid={Boolean(fieldErrors.email)}>
+              <FieldLabel>{t('login.email')}</FieldLabel>
+              <Input
+                ref={emailRef}
+                name="email"
+                type="email"
+                autoComplete="username"
+                autoCapitalize="none"
+                spellCheck={false}
+                value={email}
+                onValueChange={setEmail}
+              />
+              <FieldError>{fieldErrors.email}</FieldError>
+            </Field>
 
-                  <Field invalid={Boolean(fieldErrors.password)}>
-                    <FieldLabel>
-                      {t('login.password')}
-                    </FieldLabel>
-                    <FieldContent>
-                      <Input
-                        ref={passwordRef}
-                        name="password"
-                        type="password"
-                        autoComplete="current-password"
-                        value={password}
-                        onValueChange={setPassword}
-                      />
-                      <FieldDescription>
-                        {t('login.passwordHint')}
-                      </FieldDescription>
-                      <FieldError>
-                        {fieldErrors.password}
-                      </FieldError>
-                    </FieldContent>
-                  </Field>
-                </FieldGroup>
+            <Field invalid={Boolean(fieldErrors.password)}>
+              <FieldLabel>{t('login.password')}</FieldLabel>
+              <Input
+                ref={passwordRef}
+                name="password"
+                type="password"
+                autoComplete="current-password"
+                value={password}
+                onValueChange={setPassword}
+              />
+              <FieldError>{fieldErrors.password}</FieldError>
+            </Field>
+          </FieldGroup>
 
-                {error ? (
-                  <div
-                    role="alert"
-                    className="rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive"
-                  >
-                    {error}
-                  </div>
-                ) : null}
+          {error ? (
+            <p role="alert" className="text-sm text-destructive">
+              {error}
+            </p>
+          ) : null}
 
-                <Button
-                  type="submit"
-                  size="lg"
-                  className="rounded-xl"
-                  disabled={submitting}
-                >
-                  <ArrowRight aria-hidden="true" data-icon="inline-end" />
-                  {submitting ? t('login.submitting') : t('login.submit')}
-                </Button>
-              </form>
-            </CardContent>
-          </Card>
-      </GsapPresence>
+          <Button type="submit" size="lg" disabled={submitting}>
+            {submitting ? t('login.submitting') : t('login.submit')}
+          </Button>
+        </form>
+      </div>
     </div>
   )
 }

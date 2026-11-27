@@ -3,8 +3,6 @@ import { toast } from 'sonner'
 import { Button } from '@repo/ui/components/button'
 import {
   Field,
-  FieldContent,
-  FieldDescription,
   FieldError,
   FieldGroup,
   FieldLabel,
@@ -19,11 +17,7 @@ import { LocaleSwitcher } from '@/components/locale-switcher'
 import { PageHeading } from '@/components/page-heading'
 import { ApiError, api } from '@/lib/api'
 import { useAuth } from '@/lib/auth'
-import {
-  formatPermissionLabel,
-  formatRoleReferenceName,
-  useI18n,
-} from '@/lib/i18n'
+import { formatRoleReferenceName, useI18n } from '@/lib/i18n'
 import { paletteOptions, themeOptions, useTheme } from '@/lib/theme'
 
 export function SettingsView() {
@@ -86,225 +80,140 @@ export function SettingsView() {
     }
   }
 
+  const account = [
+    { label: t('settings.account.email'), value: auth.user?.email },
+    { label: t('settings.account.name'), value: auth.user?.name },
+    {
+      label: t('settings.account.roles'),
+      value: auth.user?.roles
+        .map((role) => formatRoleReferenceName(locale, role))
+        .join(' / '),
+    },
+    {
+      label: t('settings.account.permissions'),
+      value: auth.user?.permissions.length,
+    },
+  ]
+
   return (
     <div className="flex flex-col gap-8">
-      <PageHeading
-        title={t('settings.title')}
-        description={t('settings.description')}
-      />
+      <PageHeading title={t('settings.title')} />
 
-      <Tabs data-gsap="reveal" defaultValue="appearance">
+      <Tabs defaultValue="appearance">
         <TabsList aria-label={t('settings.title')}>
-          <TabsTab value="appearance">
-            {t('settings.tabs.appearance')}
-          </TabsTab>
-          <TabsTab value="account">
-            {t('settings.tabs.account')}
-          </TabsTab>
+          <TabsTab value="appearance">{t('settings.tabs.appearance')}</TabsTab>
+          <TabsTab value="account">{t('settings.tabs.account')}</TabsTab>
         </TabsList>
 
         <TabsPanel value="appearance">
-          <section className="grid gap-6">
-            <div>
-              <h2 className="font-display text-xl font-medium">
-                {t('settings.appearance.title')}
-              </h2>
-              <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">
-                {t('settings.appearance.description')}
-              </p>
-            </div>
+          <FieldGroup className="max-w-md gap-6">
+            <Field>
+              <FieldLabel>{t('settings.appearance.mode')}</FieldLabel>
+              <SegmentedControl
+                value={theme.mode}
+                onValueChange={(value) => (value ? theme.setMode(value) : null)}
+              >
+                {themeOptions.map((option) => (
+                  <SegmentedControlItem key={option.value} value={option.value}>
+                    {t(`theme.mode.${option.value}` as const)}
+                  </SegmentedControlItem>
+                ))}
+              </SegmentedControl>
+            </Field>
 
-            <FieldGroup>
-              <Field>
-                <FieldLabel>{t('settings.appearance.mode')}</FieldLabel>
-                <FieldContent>
-                  <SegmentedControl
-                    value={theme.mode}
-                    onValueChange={(value) =>
-                      value ? theme.setMode(value) : null
-                    }
-                  >
-                    {themeOptions.map((option) => (
-                      <SegmentedControlItem
-                        key={option.value}
-                        value={option.value}
-                      >
-                        {t(`theme.mode.${option.value}` as const)}
-                      </SegmentedControlItem>
-                    ))}
-                  </SegmentedControl>
-                </FieldContent>
-              </Field>
+            <Field>
+              <FieldLabel>{t('settings.appearance.palette')}</FieldLabel>
+              <SegmentedControl
+                value={theme.palette}
+                onValueChange={(value) =>
+                  value ? theme.setPalette(value) : null
+                }
+              >
+                {paletteOptions.map((option) => (
+                  <SegmentedControlItem key={option.value} value={option.value}>
+                    {t(`theme.palette.${option.value}.label` as const)}
+                  </SegmentedControlItem>
+                ))}
+              </SegmentedControl>
+            </Field>
 
-              <Field>
-                <FieldLabel>{t('settings.appearance.palette')}</FieldLabel>
-                <FieldContent>
-                  <SegmentedControl
-                    value={theme.palette}
-                    onValueChange={(value) =>
-                      value ? theme.setPalette(value) : null
-                    }
-                  >
-                    {paletteOptions.map((option) => (
-                      <SegmentedControlItem
-                        key={option.value}
-                        value={option.value}
-                      >
-                        {t(`theme.palette.${option.value}.label` as const)}
-                      </SegmentedControlItem>
-                    ))}
-                  </SegmentedControl>
-                  <FieldDescription>
-                    {t(`theme.palette.${theme.palette}.hint` as const)}
-                  </FieldDescription>
-                </FieldContent>
-              </Field>
-
-              <Field>
-                <FieldLabel>{t('settings.appearance.language')}</FieldLabel>
-                <FieldContent>
-                  <LocaleSwitcher className="w-full md:w-56" />
-                </FieldContent>
-              </Field>
-            </FieldGroup>
-          </section>
+            <Field>
+              <FieldLabel>{t('settings.appearance.language')}</FieldLabel>
+              <LocaleSwitcher className="w-56" />
+            </Field>
+          </FieldGroup>
         </TabsPanel>
 
         <TabsPanel value="account">
-          <section className="grid gap-6">
-            <div>
-              <h2 className="font-display text-xl font-medium">
-                {t('settings.account.title')}
-              </h2>
-              <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">
-                {t('settings.account.description')}
-              </p>
-            </div>
-
-            <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_380px]">
-              <div className="grid gap-4 md:grid-cols-2">
-                <div className="settings-summary-card min-w-0 rounded-xl border border-border/70 bg-background p-5">
-                  <p className="text-xs uppercase tracking-[0.12em] text-muted-foreground">
-                    {t('settings.account.account')}
-                  </p>
-                  <p className="mt-3 min-w-0 truncate text-lg font-medium">
-                    {auth.user?.email}
-                  </p>
-                  <p className="mt-2 min-w-0 truncate text-sm text-muted-foreground">
-                    {auth.user?.name}
-                  </p>
-                </div>
-
-                <div className="settings-summary-card min-w-0 rounded-xl border border-border/70 bg-background p-5">
-                  <p className="text-xs uppercase tracking-[0.12em] text-muted-foreground">
-                    {t('settings.account.permissions')}
-                  </p>
-                  <p className="mt-3 text-lg font-medium tabular-nums">
-                    {auth.user?.permissions.length}
-                  </p>
-                  <p className="mt-2 min-w-0 truncate text-sm text-muted-foreground">
-                    {auth.user?.roles
-                      .map((role) => formatRoleReferenceName(locale, role))
-                      .join(' / ')}
-                  </p>
-                </div>
-
-                <div className="settings-summary-card min-w-0 rounded-xl border border-border/70 bg-background p-5 md:col-span-2">
-                  <p className="text-xs uppercase tracking-[0.12em] text-muted-foreground">
-                    {t('settings.account.sessionControl')}
-                  </p>
-                  <p className="mt-3 max-w-2xl text-sm leading-6 text-muted-foreground">
-                    {t('settings.account.sessionControlDescription')}
-                  </p>
-                  <p className="mt-2 min-w-0 break-words text-sm text-muted-foreground">
-                    {auth.user?.permissions
-                      .slice(0, 3)
-                      .map((permissionKey) =>
-                        formatPermissionLabel(locale, {
-                          group: permissionKey.split(':')[0] ?? '',
-                          key: permissionKey,
-                          label: permissionKey,
-                        }),
-                      )
-                      .join(' / ')}
-                  </p>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    className="mt-4"
-                    onClick={() => void auth.refreshSession()}
+          <div className="flex max-w-xl flex-col gap-12">
+            <section className="flex flex-col gap-4">
+              <dl className="divide-y divide-border border-y border-border">
+                {account.map((row) => (
+                  <div
+                    key={row.label}
+                    className="grid grid-cols-[8rem_1fr] gap-4 py-3"
                   >
-                    {t('settings.account.refresh')}
-                  </Button>
-                </div>
-              </div>
+                    <dt className="text-muted-foreground">{row.label}</dt>
+                    <dd className="min-w-0 truncate tabular-nums">
+                      {row.value}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+              <Button
+                variant="outline"
+                className="self-start"
+                onClick={() => auth.refreshSession()}
+              >
+                {t('settings.account.refresh')}
+              </Button>
+            </section>
 
+            <section className="flex flex-col gap-4">
+              <h2 className="text-sm font-medium">
+                {t('settings.password.title')}
+              </h2>
               <form
                 noValidate
-                className="settings-summary-card rounded-xl border border-border/70 bg-background p-5"
+                className="flex flex-col gap-6"
                 onSubmit={submitPasswordChange}
               >
-                <div className="mb-5">
-                  <h3 className="text-lg font-semibold">
-                    {t('settings.password.title')}
-                  </h3>
-                  <p className="mt-2 text-sm leading-6 text-muted-foreground">
-                    {t('settings.password.description')}
-                  </p>
-                </div>
-
                 <FieldGroup>
                   <Field invalid={Boolean(passwordErrors.currentPassword)}>
-                    <FieldLabel>
-                      {t('settings.password.current')}
-                    </FieldLabel>
-                    <FieldContent>
-                      <Input
-                        ref={currentPasswordRef}
-                        name="currentPassword"
-                        type="password"
-                        autoComplete="current-password"
-                        value={currentPassword}
-                        onValueChange={setCurrentPassword}
-                      />
-                      <FieldError>
-                        {passwordErrors.currentPassword}
-                      </FieldError>
-                    </FieldContent>
+                    <FieldLabel>{t('settings.password.current')}</FieldLabel>
+                    <Input
+                      ref={currentPasswordRef}
+                      name="currentPassword"
+                      type="password"
+                      autoComplete="current-password"
+                      value={currentPassword}
+                      onValueChange={setCurrentPassword}
+                    />
+                    <FieldError>{passwordErrors.currentPassword}</FieldError>
                   </Field>
 
                   <Field invalid={Boolean(passwordErrors.nextPassword)}>
-                    <FieldLabel>
-                      {t('settings.password.next')}
-                    </FieldLabel>
-                    <FieldContent>
-                      <Input
-                        ref={nextPasswordRef}
-                        name="nextPassword"
-                        type="password"
-                        autoComplete="new-password"
-                        value={nextPassword}
-                        onValueChange={setNextPassword}
-                      />
-                      <FieldError>
-                        {passwordErrors.nextPassword}
-                      </FieldError>
-                    </FieldContent>
+                    <FieldLabel>{t('settings.password.next')}</FieldLabel>
+                    <Input
+                      ref={nextPasswordRef}
+                      name="nextPassword"
+                      type="password"
+                      autoComplete="new-password"
+                      value={nextPassword}
+                      onValueChange={setNextPassword}
+                    />
+                    <FieldError>{passwordErrors.nextPassword}</FieldError>
                   </Field>
                 </FieldGroup>
 
-                <Button
-                  type="submit"
-                  className="mt-6 w-full"
-                  disabled={submitting}
-                >
+                <Button type="submit" className="self-start" disabled={submitting}>
                   {submitting
                     ? t('settings.password.submitting')
                     : t('settings.password.submit')}
                 </Button>
               </form>
-            </div>
-          </section>
+            </section>
+          </div>
         </TabsPanel>
       </Tabs>
     </div>

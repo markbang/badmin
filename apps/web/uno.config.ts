@@ -11,11 +11,16 @@ export default defineConfig({
     ],
   },
   presets: [presetWind4()],
+  preflights: [
+    {
+      getCSS: () =>
+        '*,::before,::after,::backdrop{border-color:hsl(var(--border))}',
+    },
+  ],
   transformers: [transformerVariantGroup()],
   theme: {
     font: {
       sans: '"Manrope", ui-sans-serif, system-ui, sans-serif',
-      display: '"Manrope", ui-sans-serif, system-ui, sans-serif',
       mono: '"IBM Plex Mono", ui-monospace, SFMono-Regular, monospace',
     },
     colors: {
@@ -67,10 +72,6 @@ export default defineConfig({
         accent: hslVar('--sidebar-accent'),
         ring: hslVar('--sidebar-ring'),
       },
-    },
-    shadow: {
-      panel: '0 1px 2px rgba(15, 23, 42, 0.08)',
-      halo: '0 0 0 1px hsl(var(--border)) inset, 0 6px 14px rgba(15, 23, 42, 0.08)',
     },
     radius: {
       xl: '0.875rem',

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { Plus } from 'lucide-react'
 import { toast } from 'sonner'
 import type {
   CreateUserInput,
@@ -8,7 +9,14 @@ import type {
   UserDetail,
   UserListQuery,
 } from '@repo/contracts'
-import { LoadingCard } from '@/components/loading-card'
+import { Button } from '@repo/ui/components/button'
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from '@repo/ui/components/dialog'
+import { LoadingState } from '@/components/loading-state'
 import { PageHeading } from '@/components/page-heading'
 import { UserForm } from '@/features/users/user-form'
 import { UserTable } from '@/features/users/user-table'
@@ -81,6 +89,7 @@ export function UserManagement() {
   })
   const [roles, setRoles] = useState<RoleDetail[]>([])
   const [selectedUser, setSelectedUser] = useState<UserDetail | null>(null)
+  const [formOpen, setFormOpen] = useState(false)
   const [usersLoading, setUsersLoading] = useState(true)
   const [rolesLoading, setRolesLoading] = useState(true)
   const [usersError, setUsersError] = useState<string | null>(null)
@@ -211,6 +220,7 @@ export function UserManagement() {
         toast.success(t('users.created'))
       }
 
+      setFormOpen(false)
       setSelectedUser(null)
       await refreshAfterMutation(1)
     } catch (cause) {
@@ -312,50 +322,66 @@ export function UserManagement() {
   const initialLoading = rolesLoading || (usersLoading && users.length === 0)
   const error = usersError ?? rolesError
 
+  function openForm(user: UserDetail | null) {
+    setSelectedUser(user)
+    setFormOpen(true)
+  }
+
   return (
     <div className="flex flex-col gap-8">
       <PageHeading
         title={t('users.title')}
-        description={t('users.description')}
+        actions={
+          canWrite ? (
+            <Button onClick={() => openForm(null)}>
+              <Plus aria-hidden="true" data-icon="inline-start" />
+              {t('users.new')}
+            </Button>
+          ) : null
+        }
       />
 
       {error && !initialLoading ? (
-        <div
-          data-gsap="reveal"
-          className="rounded-xl border border-destructive/30 bg-destructive/10 px-5 py-4 text-sm text-destructive"
-        >
+        <p role="alert" className="text-sm text-destructive">
           {error}
-        </div>
+        </p>
       ) : null}
 
       {initialLoading ? (
-        <div className="grid gap-4 xl:grid-cols-[380px_1fr]">
-          <LoadingCard />
-          <LoadingCard />
-        </div>
+        <LoadingState />
       ) : (
-        <div data-gsap="reveal" className="grid gap-4 xl:grid-cols-[380px_1fr]">
+        <UserTable
+          canWrite={canWrite}
+          items={users}
+          loading={usersLoading}
+          pagination={pagination}
+          query={query}
+          onBatchAction={batchAction}
+          onDelete={deleteUser}
+          onEdit={openForm}
+          onQueryChange={setQuery}
+          onResetPassword={resetPassword}
+          onRevokeSessions={revokeSessions}
+        />
+      )}
+
+      <Dialog open={formOpen} onOpenChange={setFormOpen}>
+        <DialogContent closeLabel={t('common.closeDialog')}>
+          <DialogHeader>
+            <DialogTitle>
+              {selectedUser
+                ? t('users.form.editTitle')
+                : t('users.form.createTitle')}
+            </DialogTitle>
+          </DialogHeader>
           <UserForm
             disabled={!canWrite}
             roles={roles}
             selectedUser={selectedUser}
             onSubmit={saveUser}
           />
-          <UserTable
-            canWrite={canWrite}
-            items={users}
-            loading={usersLoading}
-            pagination={pagination}
-            query={query}
-            onBatchAction={batchAction}
-            onDelete={deleteUser}
-            onEdit={setSelectedUser}
-            onQueryChange={setQuery}
-            onResetPassword={resetPassword}
-            onRevokeSessions={revokeSessions}
-          />
-        </div>
-      )}
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }

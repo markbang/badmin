@@ -7,16 +7,8 @@ import type {
 } from '@repo/contracts'
 import { Button } from '@repo/ui/components/button'
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@repo/ui/components/card'
-import {
   Field,
   FieldContent,
-  FieldDescription,
   FieldError,
   FieldGroup,
   FieldLabel,
@@ -127,145 +119,124 @@ export function UserForm(props: UserFormProps) {
   }
 
   return (
-    <Card
-      data-gsap="reveal"
-      className="border-border/70 bg-card shadow-none"
-    >
-      <CardHeader>
-        <CardTitle className="font-display text-xl">
-          {editing ? t('users.form.editTitle') : t('users.form.createTitle')}
-        </CardTitle>
-        <CardDescription className="leading-6">
-          {t('users.form.description')}
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <form noValidate className="flex flex-col gap-6" onSubmit={submit}>
-          <FieldGroup>
-            <Field invalid={Boolean(fieldErrors.name)}>
-              <FieldLabel>
-                {t('users.form.name')}
-              </FieldLabel>
-              <FieldContent>
-                <Input
-                  ref={nameRef}
-                  name="name"
-                  autoComplete="name"
-                  value={name}
-                  disabled={props.disabled}
-                  onValueChange={setName}
-                />
-                <FieldError>{fieldErrors.name}</FieldError>
-              </FieldContent>
-            </Field>
+    <form noValidate className="flex flex-col gap-6" onSubmit={submit}>
+      <FieldGroup>
+        <Field invalid={Boolean(fieldErrors.name)}>
+          <FieldLabel>
+            {t('users.form.name')}
+          </FieldLabel>
+          <FieldContent>
+            <Input
+              ref={nameRef}
+              name="name"
+              autoComplete="name"
+              value={name}
+              disabled={props.disabled}
+              onValueChange={setName}
+            />
+            <FieldError>{fieldErrors.name}</FieldError>
+          </FieldContent>
+        </Field>
 
-            <Field invalid={Boolean(fieldErrors.email)}>
-              <FieldLabel>
-                {t('users.form.email')}
-              </FieldLabel>
-              <FieldContent>
-                <Input
-                  ref={emailRef}
-                  name="email"
-                  type="email"
-                  autoComplete="email"
-                  autoCapitalize="none"
-                  spellCheck={false}
-                  disabled={props.disabled}
-                  value={email}
-                  onValueChange={setEmail}
-                />
-                <FieldError>
-                  {fieldErrors.email}
-                </FieldError>
-              </FieldContent>
-            </Field>
+        <Field invalid={Boolean(fieldErrors.email)}>
+          <FieldLabel>
+            {t('users.form.email')}
+          </FieldLabel>
+          <FieldContent>
+            <Input
+              ref={emailRef}
+              name="email"
+              type="email"
+              autoComplete="email"
+              autoCapitalize="none"
+              spellCheck={false}
+              disabled={props.disabled}
+              value={email}
+              onValueChange={setEmail}
+            />
+            <FieldError>
+              {fieldErrors.email}
+            </FieldError>
+          </FieldContent>
+        </Field>
 
-            {!editing ? (
-              <Field invalid={Boolean(fieldErrors.password)}>
-                <FieldLabel>
-                  {t('users.form.initialPassword')}
-                </FieldLabel>
-                <FieldContent>
-                  <Input
-                    ref={passwordRef}
-                    name="password"
-                    type="password"
-                    autoComplete="new-password"
-                    disabled={props.disabled}
-                    value={password}
-                    onValueChange={setPassword}
-                  />
-                  <FieldDescription>
-                    {t('users.form.initialPasswordHint')}
-                  </FieldDescription>
-                  <FieldError>
-                    {fieldErrors.password}
-                  </FieldError>
-                </FieldContent>
-              </Field>
-            ) : null}
+        {!editing ? (
+          <Field invalid={Boolean(fieldErrors.password)}>
+            <FieldLabel>
+              {t('users.form.initialPassword')}
+            </FieldLabel>
+            <FieldContent>
+              <Input
+                ref={passwordRef}
+                name="password"
+                type="password"
+                autoComplete="new-password"
+                disabled={props.disabled}
+                value={password}
+                onValueChange={setPassword}
+              />
+              <FieldError>
+                {fieldErrors.password}
+              </FieldError>
+            </FieldContent>
+          </Field>
+        ) : null}
 
-            <Field>
-              <FieldLabel>{t('users.form.status')}</FieldLabel>
-              <FieldContent>
-                <SegmentedControl
-                  value={status}
-                  disabled={props.disabled}
-                  onValueChange={(value) => (value ? setStatus(value) : null)}
-                >
-                  {(['active', 'disabled'] as const).map((option) => (
-                    <SegmentedControlItem key={option} value={option}>
-                      {t(`users.status.${option}` as const)}
-                    </SegmentedControlItem>
-                  ))}
-                </SegmentedControl>
-              </FieldContent>
-            </Field>
+        <Field>
+          <FieldLabel>{t('users.form.status')}</FieldLabel>
+          <FieldContent>
+            <SegmentedControl
+              value={status}
+              disabled={props.disabled}
+              onValueChange={(value) => (value ? setStatus(value) : null)}
+            >
+              {(['active', 'disabled'] as const).map((option) => (
+                <SegmentedControlItem key={option} value={option}>
+                  {t(`users.status.${option}` as const)}
+                </SegmentedControlItem>
+              ))}
+            </SegmentedControl>
+          </FieldContent>
+        </Field>
 
-            <Field invalid={Boolean(fieldErrors.roles)}>
-              <FieldLabel id="user-roles-label">
-                {t('users.form.roles')}
-              </FieldLabel>
-              <FieldContent>
-                <ToggleGroup
-                  aria-labelledby="user-roles-label"
-                  controller={rolesController}
-                  multiple
-                  value={roleIds}
-                  disabled={props.disabled}
-                  onValueChange={setRoleIds}
-                  className="flex w-full flex-wrap gap-2"
-                >
-                  {props.roles.map((role) => (
-                    <ToggleGroupItem key={role.id} value={role.id}>
-                      {formatRoleName(locale, role)}
-                    </ToggleGroupItem>
-                  ))}
-                </ToggleGroup>
-                <FieldDescription>
-                  {t('users.form.rolesHint')}
-                </FieldDescription>
-                <FieldError>
-                  {fieldErrors.roles}
-                </FieldError>
-              </FieldContent>
-            </Field>
-          </FieldGroup>
+        <Field invalid={Boolean(fieldErrors.roles)}>
+          <FieldLabel id="user-roles-label">
+            {t('users.form.roles')}
+          </FieldLabel>
+          <FieldContent>
+            <ToggleGroup
+              aria-labelledby="user-roles-label"
+              controller={rolesController}
+              multiple
+              value={roleIds}
+              disabled={props.disabled}
+              onValueChange={setRoleIds}
+              className="flex w-full flex-wrap gap-2"
+            >
+              {props.roles.map((role) => (
+                <ToggleGroupItem key={role.id} value={role.id}>
+                  {formatRoleName(locale, role)}
+                </ToggleGroupItem>
+              ))}
+            </ToggleGroup>
+            <FieldError>
+              {fieldErrors.roles}
+            </FieldError>
+          </FieldContent>
+        </Field>
+      </FieldGroup>
 
-          <Button
-            type="submit"
-            className="rounded-xl"
-            disabled={props.disabled || submitting}
-          >
-            {submitting
-              ? t('users.form.submitting')
-              : editing
-                ? t('users.form.submitUpdate')
-                : t('users.form.submitCreate')}
-          </Button>
-        </form>
-      </CardContent>
-    </Card>
+      <Button
+        type="submit"
+        className="self-end"
+        disabled={props.disabled || submitting}
+      >
+        {submitting
+          ? t('users.form.submitting')
+          : editing
+            ? t('users.form.submitUpdate')
+            : t('users.form.submitCreate')}
+      </Button>
+    </form>
   )
 }

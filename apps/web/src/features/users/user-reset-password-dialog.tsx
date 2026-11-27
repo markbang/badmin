@@ -13,7 +13,6 @@ import {
 import {
   Field,
   FieldContent,
-  FieldDescription,
   FieldError,
   FieldGroup,
   FieldLabel,
@@ -89,9 +88,6 @@ export function UserResetPasswordDialog(props: UserResetPasswordDialogProps) {
                   value={nextPassword}
                   onValueChange={setNextPassword}
                 />
-                <FieldDescription>
-                  {t('users.resetDialog.newPasswordHint')}
-                </FieldDescription>
                 <FieldError>
                   {passwordError}
                 </FieldError>
@@ -107,9 +103,6 @@ export function UserResetPasswordDialog(props: UserResetPasswordDialogProps) {
               />
               <FieldContent>
                 <FieldLabel>{t('users.resetDialog.revoke')}</FieldLabel>
-                <FieldDescription>
-                  {t('users.resetDialog.revokeHint')}
-                </FieldDescription>
               </FieldContent>
             </Field>
           </FieldGroup>

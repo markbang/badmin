@@ -1,13 +1,5 @@
 import { useState } from 'react'
 import type { Pagination, RoleDetail, RoleListQuery } from '@repo/contracts'
-import { Badge } from '@repo/ui/components/badge'
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@repo/ui/components/card'
 import {
   Menu,
   MenuContent,
@@ -15,22 +7,7 @@ import {
   MenuSeparator,
   MenuTrigger,
 } from '@repo/ui/components/menu'
-import {
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from '@repo/ui/components/empty'
-import {
-  Pagination as Pager,
-  PaginationContent,
-  PaginationEllipsis,
-  PaginationItem,
-  PaginationLink,
-  PaginationNext,
-  PaginationPrevious,
-} from '@repo/ui/components/pagination'
+import { Empty, EmptyHeader, EmptyTitle } from '@repo/ui/components/empty'
 import { Input } from '@repo/ui/components/input'
 import {
   Select,
@@ -46,11 +23,11 @@ import {
   TableHeader,
   TableRow,
 } from '@repo/ui/components/table'
-import { MoreHorizontal, Search, ShieldCheck } from 'lucide-react'
+import { MoreHorizontal, Search } from 'lucide-react'
 import { ConfirmDialog } from '@/components/confirm-dialog'
+import { ListPagination } from '@/components/list-pagination'
 import { formatDateTime } from '@/lib/format'
-import { formatRoleDescription, formatRoleName, useI18n } from '@/lib/i18n'
-import { buildPaginationItems } from '@/lib/pagination'
+import { formatRoleName, useI18n } from '@/lib/i18n'
 
 interface RoleListProps {
   canWrite: boolean
@@ -103,278 +80,139 @@ export function RoleList(props: RoleListProps) {
 
   return (
     <>
-      <Card
-        data-gsap="reveal"
-        className="border-border/70 bg-card shadow-none"
-      >
-        <CardHeader className="gap-4">
-          <div className="flex flex-col gap-2 xl:flex-row xl:items-end xl:justify-between">
-            <div>
-              <CardTitle className="font-display text-xl">
-                {t('roles.list.title')}
-              </CardTitle>
-              <CardDescription className="leading-6">
-                {t('roles.list.description')}
-              </CardDescription>
-            </div>
-            <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-              <span className="tabular-nums">
-                {t('roles.list.total', { total: props.pagination.total })}
-              </span>
-              {props.loading ? (
-                <span role="status" aria-live="polite">
-                  {t('common.refreshing')}
-                </span>
-              ) : null}
-            </div>
-          </div>
-
-          <div className="flex flex-col gap-3 md:flex-row">
-            <label className="relative flex-1">
-              <span className="sr-only">{t('roles.list.search')}</span>
-              <Search
-                aria-hidden="true"
-                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
-              />
-              <Input
-                className="h-10 rounded-lg bg-background pl-10"
-                name="roleSearch"
-                autoComplete="off"
-                placeholder={t('roles.list.search')}
-                type="search"
-                value={props.query.q}
-                onValueChange={(value) =>
-                  props.onQueryChange(
-                    nextQuery(props.query, { page: 1, q: value }),
-                  )
-                }
-              />
-            </label>
-
-            <Select
-              items={typeOptions}
-              value={props.query.type}
+      <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+          <div className="relative sm:w-72">
+            <Search
+              aria-hidden="true"
+              className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
+            />
+            <Input
+              aria-label={t('roles.list.search')}
+              className="pl-8"
+              name="roleSearch"
+              autoComplete="off"
+              placeholder={t('roles.list.search')}
+              type="search"
+              value={props.query.q}
               onValueChange={(value) =>
-                value
-                  ? props.onQueryChange(
-                      nextQuery(props.query, { page: 1, type: value }),
-                    )
-                  : null
+                props.onQueryChange(nextQuery(props.query, { page: 1, q: value }))
               }
-            >
-              <SelectTrigger
-                aria-label={t('roles.list.typeFilter')}
-                className="h-10 w-full rounded-lg md:w-44"
-              />
-              <SelectContent>
-                {typeOptions.map((option) => (
-                  <SelectItem key={option.value} value={option.value}>
-                    {option.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            />
           </div>
-        </CardHeader>
+          <Select
+            items={typeOptions}
+            value={props.query.type}
+            onValueChange={(value) =>
+              value
+                ? props.onQueryChange(
+                    nextQuery(props.query, { page: 1, type: value }),
+                  )
+                : null
+            }
+          >
+            <SelectTrigger aria-label={t('roles.list.typeFilter')} />
+            <SelectContent>
+              {typeOptions.map((option) => (
+                <SelectItem key={option.value} value={option.value}>
+                  {option.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
 
-        <CardContent className="flex flex-col gap-4">
-          {props.items.length === 0 ? (
-            <Empty className="min-h-[260px] rounded-xl border-border bg-background">
-              <EmptyHeader>
-                <EmptyMedia variant="icon">
-                  <ShieldCheck aria-hidden="true" />
-                </EmptyMedia>
-                <EmptyTitle>{t('roles.list.emptyTitle')}</EmptyTitle>
-                <EmptyDescription>
-                  {t('roles.list.emptyDescription')}
-                </EmptyDescription>
-              </EmptyHeader>
-            </Empty>
-          ) : (
-            <>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead className="min-w-64">
-                      {t('roles.list.role')}
-                    </TableHead>
-                    <TableHead className="tabular-nums">
-                      {t('roles.list.permissionCount')}
-                    </TableHead>
-                    <TableHead className="tabular-nums">
-                      {t('roles.list.memberCount')}
-                    </TableHead>
-                    <TableHead className="min-w-40">
-                      {t('roles.list.createdAt')}
-                    </TableHead>
-                    <TableHead>{t('roles.list.type')}</TableHead>
-                    <TableHead className="text-right">
-                      {t('roles.list.actions')}
-                    </TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {props.items.map((item) => (
-                    <TableRow data-gsap="row" key={item.id}>
-                      <TableCell>
-                        <div className="flex min-w-0 flex-col">
-                          <span className="max-w-64 truncate font-medium">
-                            {formatRoleName(locale, item)}
-                          </span>
-                          <span className="max-w-64 truncate font-mono text-xs text-muted-foreground">
-                            {item.slug}
-                          </span>
-                          <span className="max-w-64 truncate text-muted-foreground">
-                            {formatRoleDescription(locale, item)}
-                          </span>
-                        </div>
-                      </TableCell>
-                      <TableCell className="tabular-nums">
-                        {item.permissions.length}
-                      </TableCell>
-                      <TableCell className="tabular-nums">
-                        {item.memberCount}
-                      </TableCell>
-                      <TableCell className="tabular-nums">
-                        {formatDateTime(item.createdAt, locale) ??
-                          t('common.notRecorded')}
-                      </TableCell>
-                      <TableCell>
-                        <Badge
-                          variant={item.isSystem ? 'secondary' : 'outline'}
-                        >
-                          {item.isSystem
-                            ? t('roles.list.system')
-                            : t('roles.list.custom')}
-                        </Badge>
-                      </TableCell>
-                      <TableCell className="text-right">
-                        {props.canWrite ? (
-                          <Menu>
-                            <MenuTrigger
-                              size="icon-sm"
-                              aria-label={t('roles.list.openMenu', {
-                                name: formatRoleName(locale, item),
-                              })}
-                            >
-                              <MoreHorizontal aria-hidden="true" />
-                            </MenuTrigger>
-                            <MenuContent>
-                              <MenuItem onSelect={() => props.onEdit(item)}>
-                                {t('roles.list.edit')}
-                              </MenuItem>
-                              <MenuSeparator />
-                              <MenuItem
-                                destructive
-                                disabled={item.isSystem || item.memberCount > 0}
-                                onSelect={() => setDeleteRole(item)}
-                              >
-                                {item.isSystem
-                                  ? t('roles.list.deleteSystemDisabled')
-                                  : item.memberCount > 0
-                                    ? t('roles.list.deleteMembersDisabled')
-                                    : t('roles.list.delete')}
-                              </MenuItem>
-                            </MenuContent>
-                          </Menu>
-                        ) : (
-                          <span className="text-sm text-muted-foreground">
-                            {t('common.readOnly')}
-                          </span>
-                        )}
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-
-              <div className="flex flex-col gap-3 border-t border-border/70 pt-4 md:flex-row md:items-center md:justify-between">
-                <p className="text-sm text-muted-foreground tabular-nums">
-                  {t('common.pagination', {
-                    page: props.pagination.page,
-                    pageSize: props.pagination.pageSize,
-                    totalPages: props.pagination.totalPages,
-                  })}
-                </p>
-
-                <Pager
-                  aria-label={t('common.pagination.label')}
-                  className="mx-0 w-auto justify-end"
-                >
-                  <PaginationContent>
-                    <PaginationItem>
-                      <PaginationPrevious
-                        aria-label={t('common.pagination.previousAria')}
-                        disabled={props.pagination.page === 1}
-                        onClick={() =>
-                          props.onQueryChange(
-                            nextQuery(props.query, {
-                              page: Math.max(1, props.pagination.page - 1),
-                            }),
-                          )
-                        }
-                      >
-                        {t('common.pagination.previous')}
-                      </PaginationPrevious>
-                    </PaginationItem>
-
-                    {buildPaginationItems(
-                      props.pagination.page,
-                      props.pagination.totalPages,
-                    ).map((value, index) => (
-                      <PaginationItem key={`${value}-${index}`}>
-                        {value === 'ellipsis' ? (
-                          <PaginationEllipsis>
-                            {t('common.pagination.more')}
-                          </PaginationEllipsis>
-                        ) : (
-                          <PaginationLink
-                            aria-label={t(
-                              value === props.pagination.page
-                                ? 'common.pagination.currentPage'
-                                : 'common.pagination.page',
-                              { page: value },
-                            )}
-                            isActive={value === props.pagination.page}
-                            onClick={() =>
-                              props.onQueryChange(
-                                nextQuery(props.query, { page: value }),
-                              )
-                            }
+        {props.items.length === 0 ? (
+          <Empty className="min-h-48">
+            <EmptyHeader>
+              <EmptyTitle>{t('roles.list.emptyTitle')}</EmptyTitle>
+            </EmptyHeader>
+          </Empty>
+        ) : (
+          <Table aria-busy={props.loading}>
+            <TableHeader>
+              <TableRow>
+                <TableHead>{t('roles.list.role')}</TableHead>
+                <TableHead>{t('roles.list.permissionCount')}</TableHead>
+                <TableHead>{t('roles.list.memberCount')}</TableHead>
+                <TableHead>{t('roles.list.createdAt')}</TableHead>
+                <TableHead>{t('roles.list.type')}</TableHead>
+                <TableHead>
+                  <span className="sr-only">{t('roles.list.actions')}</span>
+                </TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {props.items.map((item) => (
+                <TableRow key={item.id}>
+                  <TableCell>
+                    <div className="flex min-w-0 flex-col">
+                      <span className="max-w-64 truncate font-medium">
+                        {formatRoleName(locale, item)}
+                      </span>
+                      <span className="max-w-64 truncate font-mono text-xs text-muted-foreground">
+                        {item.slug}
+                      </span>
+                    </div>
+                  </TableCell>
+                  <TableCell className="tabular-nums">
+                    {item.permissions.length}
+                  </TableCell>
+                  <TableCell className="tabular-nums">
+                    {item.memberCount}
+                  </TableCell>
+                  <TableCell className="text-muted-foreground tabular-nums">
+                    {formatDateTime(item.createdAt, locale) ??
+                      t('common.notRecorded')}
+                  </TableCell>
+                  <TableCell className="text-muted-foreground">
+                    {item.isSystem
+                      ? t('roles.list.system')
+                      : t('roles.list.custom')}
+                  </TableCell>
+                  <TableCell className="w-10 text-right">
+                    {props.canWrite ? (
+                        <Menu>
+                          <MenuTrigger
+                            size="icon-sm"
+                            aria-label={t('roles.list.openMenu', {
+                              name: formatRoleName(locale, item),
+                            })}
                           >
-                            {value}
-                          </PaginationLink>
-                        )}
-                      </PaginationItem>
-                    ))}
+                            <MoreHorizontal aria-hidden="true" />
+                          </MenuTrigger>
+                          <MenuContent>
+                            <MenuItem onSelect={() => props.onEdit(item)}>
+                              {t('roles.list.edit')}
+                            </MenuItem>
+                            <MenuSeparator />
+                            <MenuItem
+                              destructive
+                              disabled={item.isSystem || item.memberCount > 0}
+                              onSelect={() => setDeleteRole(item)}
+                            >
+                              {item.isSystem
+                                ? t('roles.list.deleteSystemDisabled')
+                                : item.memberCount > 0
+                                  ? t('roles.list.deleteMembersDisabled')
+                                  : t('roles.list.delete')}
+                            </MenuItem>
+                          </MenuContent>
+                        </Menu>
+                    ) : null}
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        )}
 
-                    <PaginationItem>
-                      <PaginationNext
-                        aria-label={t('common.pagination.nextAria')}
-                        disabled={
-                          props.pagination.page === props.pagination.totalPages
-                        }
-                        onClick={() =>
-                          props.onQueryChange(
-                            nextQuery(props.query, {
-                              page: Math.min(
-                                props.pagination.totalPages,
-                                props.pagination.page + 1,
-                              ),
-                            }),
-                          )
-                        }
-                      >
-                        {t('common.pagination.next')}
-                      </PaginationNext>
-                    </PaginationItem>
-                  </PaginationContent>
-                </Pager>
-              </div>
-            </>
-          )}
-        </CardContent>
-      </Card>
+        <ListPagination
+          page={props.pagination.page}
+          totalPages={props.pagination.totalPages}
+          onPageChange={(page) => props.onQueryChange(nextQuery(props.query, { page }))}
+        />
+      </div>
 
       <ConfirmDialog
         confirmLabel={t('roles.confirmDelete.label')}

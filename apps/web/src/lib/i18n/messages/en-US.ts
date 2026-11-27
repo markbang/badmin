@@ -2,12 +2,9 @@ export const enUSMessages = {
   'common.cancel': 'Cancel',
   'common.confirm': 'Confirm',
   'common.processing': 'Processing…',
-  'common.loading': 'Loading…',
-  'common.readOnly': 'Read only',
   'common.notAssigned': 'Unassigned',
   'common.notRecorded': 'Not recorded',
   'common.notLoggedInYet': 'Never signed in',
-  'common.refreshing': 'Refreshing…',
   'agent.confirm.title': 'Allow the assistant to do this?',
   'agent.confirm.allow': 'Allow',
   'agent.confirm.deny': 'Don’t allow',
@@ -36,16 +33,9 @@ export const enUSMessages = {
   'theme.mode.dark': 'Dark',
   'theme.mode.system': 'System',
   'theme.palette.default.label': 'Cobalt',
-  'theme.palette.default.hint':
-    'A reliable blue palette for standard admin consoles.',
   'theme.palette.amber.label': 'Amber',
-  'theme.palette.amber.hint':
-    'More brand-led and suitable for growth or operations teams.',
   'theme.palette.teal.label': 'Teal',
-  'theme.palette.teal.hint': 'Calm and restrained for internal tools.',
   'theme.palette.plum.label': 'Plum',
-  'theme.palette.plum.hint': 'Higher contrast for design-system demos.',
-
   'permission.dashboard:view': 'View dashboard',
   'permission.users:read': 'View users',
   'permission.users:write': 'Manage users',
@@ -69,71 +59,28 @@ export const enUSMessages = {
   'admin.skipToContent': 'Skip to main content',
   'admin.openNavigation': 'Open navigation menu',
   'admin.navigation.title': 'Admin navigation',
-  'admin.console': 'Console',
-  'admin.workspace': 'Workspace',
-  'admin.foundation': 'Admin foundation',
   'admin.mainNavigation': 'Main navigation',
-  'admin.currentRole': 'Current role: {role}',
   'admin.logout': 'Sign out',
-  'admin.unassignedRole': 'Unassigned role',
-
   'navigation.dashboard': 'Dashboard',
   'navigation.users': 'Users',
   'navigation.roles': 'Roles',
   'navigation.settings': 'Theme & Preferences',
-  'navigation.summary.dashboard':
-    'Key metrics, recent sign-ins, and rollout status live here.',
-  'navigation.summary.users':
-    'Account creation, role assignment, and lifecycle controls are managed here.',
-  'navigation.summary.roles':
-    'Roles, permissions, and RBAC relationships are maintained here.',
-  'navigation.summary.settings':
-    'Theme, palette, language, and current session details live here.',
-
   'auth.logoutSuccess': 'Signed out',
   'auth.refreshFailed': 'Unable to load the current session',
 
   'authGuard.sessionInitFailed': 'Session bootstrap failed',
-  'authGuard.sessionInitFailedDescription':
-    'Unable to read the current sign-in state.',
   'authGuard.reload': 'Reload',
   'authGuard.noPermission': 'You do not have access to this page',
-  'authGuard.noPermissionDescription':
-    'This template uses permission-based RBAC by default. Grant the required permission and try again.',
-
   'login.error': 'Sign-in failed',
-  'login.heroBadge': 'Admin template',
-  'login.heroTitle':
-    'Not a hollow shell, but a real admin foundation you can extend.',
-  'login.heroDescription':
-    'Authentication, RBAC, user and role management, theming, and a split frontend-backend structure are already wired in.',
-  'login.feature.authTitle': 'Auth & Session',
-  'login.feature.authDescription': 'Signed cookies with Hono middleware',
-  'login.feature.rolesTitle': 'Roles & Permissions',
-  'login.feature.rolesDescription':
-    'Permissions, roles, and membership relationships end to end',
-  'login.feature.themeTitle': 'Visual Themes',
-  'login.feature.themeDescription': 'Light / Dark / Palette switching',
-  'login.cardTitle': 'Enter the console',
-  'login.cardDescription':
-    'The seeded account is prefilled. After first boot, adjust password policy and assignments from the users screen.',
+  'login.cardTitle': 'Sign in',
   'login.email': 'Email',
-  'login.emailHint':
-    'This is the default admin email and can be overridden by seed env vars.',
   'login.password': 'Password',
-  'login.passwordHint': 'The default password is `ChangeMe123!`.',
-  'login.submit': 'Sign in',
+  'login.submit': 'Continue',
   'login.submitting': 'Signing in…',
 
   'dashboard.loadFailed': 'Failed to load the dashboard',
   'dashboard.title': 'Overview',
-  'dashboard.description':
-    'This is the opening screen of the template with user scale, active accounts, role setup, and recent sign-ins.',
-  'dashboard.unavailable': 'Dashboard is currently unavailable',
   'dashboard.recentUsers': 'Recent sign-ins',
-  'dashboard.recentUsersDescription':
-    'Useful for validating seeded data, sign-in flow, and role assignment.',
-  'dashboard.recentCount': 'Latest 5',
   'dashboard.table.user': 'User',
   'dashboard.table.roles': 'Roles',
   'dashboard.table.lastLogin': 'Last sign-in',
@@ -142,29 +89,17 @@ export const enUSMessages = {
     'Password updated. Previous sessions are now invalid.',
   'settings.passwordUpdateFailed': 'Failed to update password',
   'settings.title': 'Theme & Preferences',
-  'settings.description':
-    'The template supports color modes, brand palettes, language switching, and baseline account display out of the box.',
   'settings.tabs.appearance': 'Appearance',
-  'settings.tabs.account': 'Current session',
-  'settings.appearance.title': 'Theme controls',
-  'settings.appearance.description':
-    'Color mode, brand palette, and language are managed separately so one console can fit multiple brands or products.',
+  'settings.tabs.account': 'Account',
   'settings.appearance.mode': 'Color mode',
   'settings.appearance.palette': 'Brand palette',
-  'settings.appearance.paletteHintId': 'Palette preference',
   'settings.appearance.language': 'Interface language',
-  'settings.account.title': 'Session & Security',
-  'settings.account.description':
-    'Current account details, permissions, and password management are grouped here as a simple account center.',
-  'settings.account.account': 'Account',
+  'settings.account.email': 'Email',
+  'settings.account.name': 'Name',
+  'settings.account.roles': 'Roles',
   'settings.account.permissions': 'Permissions',
-  'settings.account.sessionControl': 'Session control',
-  'settings.account.sessionControlDescription':
-    'After a password change, this browser gets a renewed session and all previous sessions are invalidated.',
   'settings.account.refresh': 'Refresh session',
   'settings.password.title': 'Change password',
-  'settings.password.description':
-    'The current password is verified first, then previous sessions are revoked immediately.',
   'settings.password.current': 'Current password',
   'settings.password.next': 'New password',
   'settings.password.submit': 'Update password',
@@ -189,22 +124,15 @@ export const enUSMessages = {
   'users.revokeFailed': 'Failed to revoke sessions',
   'users.deleteSuccess': 'User deleted',
   'users.deleteFailed': 'Failed to delete user',
+  'users.new': 'New user',
   'users.title': 'Users',
-  'users.description':
-    'Search, pagination, batch actions, and account lifecycle controls are already wired in as a baseline user admin panel.',
   'users.form.createTitle': 'Create user',
   'users.form.editTitle': 'Edit user',
-  'users.form.description':
-    'Email login is used by default. Extend this with org data or external identity providers as needed.',
   'users.form.name': 'Name',
   'users.form.email': 'Email',
   'users.form.initialPassword': 'Initial password',
-  'users.form.initialPasswordHint':
-    'The template only demonstrates the create-user flow here. Password reset is available from the table actions.',
   'users.form.status': 'Account status',
   'users.form.roles': 'Role assignment',
-  'users.form.rolesHint':
-    'Role IDs are submitted directly so the UI stays aligned with the RBAC model.',
   'users.form.submitCreate': 'Create user',
   'users.form.submitUpdate': 'Update user',
   'users.form.submitting': 'Saving…',
@@ -215,10 +143,6 @@ export const enUSMessages = {
   'users.filter.disabledOnly': 'Disabled only',
   'users.status.active': 'Active',
   'users.status.disabled': 'Disabled',
-  'users.table.title': 'User list',
-  'users.table.description':
-    'Search, status filters, batch lifecycle actions, forced sign-out, and deletion cover the common needs of admin account management.',
-  'users.table.total': '{total} users',
   'users.table.selected': '{count} selected',
   'users.table.bulkActions': 'Batch actions',
   'users.table.bulkActivate': 'Activate selected',
@@ -226,8 +150,6 @@ export const enUSMessages = {
   'users.table.bulkRevoke': 'Force sign out',
   'users.table.bulkDelete': 'Delete selected',
   'users.table.emptyTitle': 'No matching users',
-  'users.table.emptyDescription':
-    'Adjust the filters or create a new account from the form on the left.',
   'users.table.user': 'User',
   'users.table.roles': 'Roles',
   'users.table.status': 'Status',
@@ -245,11 +167,7 @@ export const enUSMessages = {
   'users.resetDialog.description':
     'Issue a new password for {name} and optionally revoke previous sessions immediately.',
   'users.resetDialog.newPassword': 'New password',
-  'users.resetDialog.newPasswordHint':
-    'A default password is prefilled so the management flow can be validated immediately.',
   'users.resetDialog.revoke': 'Revoke previous sessions',
-  'users.resetDialog.revokeHint':
-    'When enabled, any active sessions for this account are invalidated right away.',
   'users.resetDialog.confirm': 'Reset password',
   'users.resetDialog.submitting': 'Submitting…',
   'users.confirmDelete.title': 'Delete user',
@@ -267,35 +185,24 @@ export const enUSMessages = {
   'roles.saveFailed': 'Failed to save role',
   'roles.deleteSuccess': 'Role deleted',
   'roles.deleteFailed': 'Failed to delete role',
+  'roles.new': 'New role',
   'roles.title': 'Roles & Permissions',
-  'roles.description':
-    'Role search, type filters, pagination, and delete actions are already wired in, so the RBAC panel is ready for open-source baseline use.',
   'roles.form.createTitle': 'Create role',
   'roles.form.editTitle': 'Edit role',
-  'roles.form.description':
-    'The template starts with a two-layer model of roles and permissions, and can be extended with org scopes or resource policies.',
   'roles.form.name': 'Role name',
   'roles.form.slug': 'Role slug',
   'roles.form.slugHint': 'Use kebab-case, for example `content-admin`.',
   'roles.form.descriptionLabel': 'Description',
   'roles.form.permissions': 'Permissions',
-  'roles.form.permissionsHint':
-    'Only common permission points are shown here. You can extend this to resource or menu scopes later.',
   'roles.form.submitCreate': 'Create role',
   'roles.form.submitUpdate': 'Update role',
   'roles.form.submitting': 'Saving…',
-  'roles.list.title': 'Role list',
-  'roles.list.description':
-    'System roles, custom roles, and member counts are all visible so the current permission structure is easy to inspect.',
-  'roles.list.total': '{total} roles',
-  'roles.list.search': 'Search by role name, slug, or description',
+  'roles.list.search': 'Search roles',
   'roles.list.typeFilter': 'Filter roles by type',
   'roles.list.filterAll': 'All types',
   'roles.list.filterSystem': 'System roles',
   'roles.list.filterCustom': 'Custom roles',
   'roles.list.emptyTitle': 'No matching roles',
-  'roles.list.emptyDescription':
-    'Adjust the filters or create a new role from the form on the left.',
   'roles.list.role': 'Role',
   'roles.list.permissionCount': 'Permissions',
   'roles.list.memberCount': 'Members',
