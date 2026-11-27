@@ -9,7 +9,6 @@ export default [
       'eslint.config.js',
       'src/routeTree.gen.ts',
       'uno.config.ts',
-      'vitest.config.ts',
     ],
   },
   ...tanstackConfig,

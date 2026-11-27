@@ -1,9 +1,9 @@
-import * as React from "react"
 import * as Dialog from "@radix-ui/react-dialog"
 import { XIcon } from "lucide-react"
 
 import { cn } from "@repo/ui/lib/utils"
 import { Button } from "@repo/ui/components/button"
+import type * as React from "react"
 
 const SIDE_CLASS_NAME = {
   top: "inset-x-0 top-0 rounded-b-xl border-b",

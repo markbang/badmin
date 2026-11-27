@@ -17,11 +17,11 @@ export const dashboardResponseSchema = z.object({
   metrics: z.array(dashboardMetricSchema),
   recentUsers: z.array(
     z.object({
-      id: z.string().uuid(),
+      id: z.uuid(),
       name: z.string(),
-      email: z.string().email(),
+      email: z.email(),
       roleNames: z.array(z.string()),
-      lastLoginAt: z.string().datetime().nullable(),
+      lastLoginAt: z.iso.datetime().nullable(),
     }),
   ),
 })
@@ -33,24 +33,24 @@ export const permissionSchema = z.object({
 })
 
 export const roleDetailSchema = z.object({
-  id: z.string().uuid(),
+  id: z.uuid(),
   name: z.string().min(2),
   slug: z.string().min(2),
   description: z.string().min(2),
   isSystem: z.boolean(),
   permissions: z.array(z.string()),
   memberCount: z.number().int(),
-  createdAt: z.string().datetime(),
+  createdAt: z.iso.datetime(),
 })
 
 export const userDetailSchema = z.object({
-  id: z.string().uuid(),
+  id: z.uuid(),
   name: z.string().min(2),
-  email: z.string().email(),
+  email: z.email(),
   status: z.enum(['active', 'disabled']),
   roles: z.array(roleDetailSchema.pick({ id: true, name: true, slug: true })),
-  createdAt: z.string().datetime(),
-  lastLoginAt: z.string().datetime().nullable(),
+  createdAt: z.iso.datetime(),
+  lastLoginAt: z.iso.datetime().nullable(),
 })
 
 export const userListQuerySchema = z.object({
@@ -80,16 +80,16 @@ export const listRolesResponseSchema = z.object({
 
 export const createUserInputSchema = z.object({
   name: z.string().min(2),
-  email: z.string().email(),
+  email: z.email(),
   password: z.string().min(8),
-  roleIds: z.array(z.string().uuid()).min(1),
+  roleIds: z.array(z.uuid()).min(1),
   status: z.enum(['active', 'disabled']).default('active'),
 })
 
 export const updateUserInputSchema = z.object({
   name: z.string().min(2),
-  email: z.string().email(),
-  roleIds: z.array(z.string().uuid()).min(1),
+  email: z.email(),
+  roleIds: z.array(z.uuid()).min(1),
   status: z.enum(['active', 'disabled']),
 })
 
@@ -100,7 +100,7 @@ export const resetUserPasswordInputSchema = z.object({
 
 export const userBatchActionInputSchema = z.object({
   action: z.enum(['activate', 'disable', 'revoke-sessions', 'delete']),
-  userIds: z.array(z.string().uuid()).min(1).max(100),
+  userIds: z.array(z.uuid()).min(1).max(100),
 })
 
 export const mutationResultSchema = z.object({

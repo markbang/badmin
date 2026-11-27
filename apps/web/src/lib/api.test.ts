@@ -1,16 +1,5 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, spyOn } from 'bun:test'
 import { api } from '@/lib/api'
-
-function createStorage() {
-  const store = new Map<string, string>()
-
-  return {
-    clear: () => store.clear(),
-    getItem: (key: string) => store.get(key) ?? null,
-    removeItem: (key: string) => store.delete(key),
-    setItem: (key: string, value: string) => store.set(key, value),
-  }
-}
 
 const userListPayload = {
   items: [],
@@ -23,22 +12,25 @@ const userListPayload = {
 }
 
 describe('api client', () => {
+  let fetchMock: ReturnType<typeof spyOn<typeof globalThis, 'fetch'>> | undefined
+
   beforeEach(() => {
-    vi.stubGlobal('localStorage', createStorage())
     localStorage.clear()
     localStorage.setItem('badmin.locale', 'en-US')
-    vi.restoreAllMocks()
+  })
+
+  afterEach(() => {
+    fetchMock?.mockRestore()
   })
 
   it('passes query parameters, locale, credentials, and abort signal', async () => {
     const signal = new AbortController().signal
-    const fetchMock = vi.fn().mockResolvedValue(
+    fetchMock = spyOn(globalThis, 'fetch').mockResolvedValue(
       new Response(JSON.stringify(userListPayload), {
         headers: { 'Content-Type': 'application/json' },
         status: 200,
       }),
     )
-    vi.stubGlobal('fetch', fetchMock)
 
     await api.listUsers({ page: 2, pageSize: 10, q: 'Ada' }, signal)
 
@@ -53,14 +45,11 @@ describe('api client', () => {
   })
 
   it('uses server error messages when available', async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn().mockResolvedValue(
-        new Response(JSON.stringify({ message: 'No access' }), {
-          headers: { 'Content-Type': 'application/json' },
-          status: 403,
-        }),
-      ),
+    fetchMock = spyOn(globalThis, 'fetch').mockResolvedValue(
+      new Response(JSON.stringify({ message: 'No access' }), {
+        headers: { 'Content-Type': 'application/json' },
+        status: 403,
+      }),
     )
 
     await expect(api.listUsers()).rejects.toMatchObject({

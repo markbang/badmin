@@ -5,8 +5,8 @@ description: 本地启动 badmin、初始化数据库并排查常见启动问题
 
 ## 环境要求
 
-- Bun `1.3.11`
-- Node.js `>= 20`
+- Bun `>= 1.4.5`（`apps/server` 直接运行在 Bun 上）
+- Node.js `>= 22.13`（Vite / Next.js 构建工具链使用）
 - Linux、macOS、WSL 均可
 
 ## 安装依赖
@@ -87,7 +87,7 @@ bun run dev
 
 # 校验
 bun run lint
-bun run typecheck
+bun run check
 bun run test
 bun run build
 

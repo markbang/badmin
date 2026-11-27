@@ -16,14 +16,14 @@ bun run dev
 
 ```bash
 bun run lint
-bun run typecheck
+bun run check
 bun run test
 bun run build
 ```
 
 ## 测试矩阵
 
-当前默认使用 Vitest：
+测试统一使用 `bun test`（`apps/web` 通过 happy-dom 提供 DOM 环境）：
 
 - `apps/server`：服务层与路由测试
 - `apps/web`：前端工具层测试
@@ -47,7 +47,7 @@ bun run build
 
 1. `bun install --frozen-lockfile`
 2. `bun run lint`
-3. `bun run typecheck`
+3. `bun run check`
 4. `bun run test`
 5. `bun run build`
 

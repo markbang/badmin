@@ -204,7 +204,7 @@ export function UserManagement() {
   async function saveUser(payload: CreateUserInput | UpdateUserInput) {
     try {
       if (selectedUser) {
-        await api.updateUser(selectedUser.id, payload as UpdateUserInput)
+        await api.updateUser(selectedUser.id, payload)
         toast.success(t('users.updated'))
       } else {
         await api.createUser(payload as CreateUserInput)

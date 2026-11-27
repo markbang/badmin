@@ -1,16 +1,16 @@
 import { Hono } from 'hono'
 import { HTTPException } from 'hono/http-exception'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it } from 'bun:test'
 import type { SessionUser } from '@repo/contracts'
 import { LocalizedHTTPException, resolveRequestLocale, translate } from '@/lib/i18n'
 import { createAuthRoutes } from '@/routes/auth'
 
 const sessionUser: SessionUser = {
-  id: '11111111-1111-1111-1111-111111111111',
+  id: '11111111-1111-4111-8111-111111111111',
   name: 'Admin',
   email: 'admin@example.com',
   status: 'active',
-  roles: [{ id: '22222222-2222-2222-2222-222222222222', name: 'Admin', slug: 'admin' }],
+  roles: [{ id: '22222222-2222-4222-8222-222222222222', name: 'Admin', slug: 'admin' }],
   permissions: ['dashboard:view', 'users:write'],
   lastLoginAt: null,
 }

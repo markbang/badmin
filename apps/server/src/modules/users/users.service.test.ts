@@ -1,9 +1,9 @@
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'bun:test'
 import type { RoleDetail, UserDetail } from '@repo/contracts'
 import { createUserService } from '@/modules/users/users.service'
 
 const role: RoleDetail = {
-  id: '44444444-4444-4444-4444-444444444444',
+  id: '44444444-4444-4444-8444-444444444444',
   name: '管理员',
   slug: 'admin',
   description: 'admin role',
@@ -14,7 +14,7 @@ const role: RoleDetail = {
 }
 
 const user: UserDetail = {
-  id: '55555555-5555-5555-5555-555555555555',
+  id: '55555555-5555-4555-8555-555555555555',
   name: 'Existing',
   email: 'existing@example.com',
   status: 'active',

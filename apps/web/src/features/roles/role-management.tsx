@@ -136,10 +136,10 @@ export function RoleManagement() {
   async function saveRole(payload: CreateRoleInput | UpdateRoleInput) {
     try {
       if (selectedRole) {
-        await api.updateRole(selectedRole.id, payload as UpdateRoleInput)
+        await api.updateRole(selectedRole.id, payload)
         toast.success(t('roles.updated'))
       } else {
-        await api.createRole(payload as CreateRoleInput)
+        await api.createRole(payload)
         toast.success(t('roles.created'))
       }
 

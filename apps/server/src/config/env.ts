@@ -28,12 +28,12 @@ loadServerEnvFile()
 const envSchema = z.object({
   DB_FILE_NAME: z.string().min(1).default('./data/badmin.sqlite'),
   PORT: z.coerce.number().int().positive().default(4000),
-  WEB_ORIGIN: z.string().url().default('http://localhost:3000'),
+  WEB_ORIGIN: z.url().default('http://localhost:3000'),
   SESSION_DOMAIN: z.string().min(1).optional(),
   SESSION_SAME_SITE: z.enum(['lax', 'strict', 'none']).default('lax'),
   SESSION_SECRET: z.string().min(32).optional(),
   SESSION_SECURE: z.enum(['true', 'false']).optional(),
-  SEED_ADMIN_EMAIL: z.string().email().default('admin@badmin.dev'),
+  SEED_ADMIN_EMAIL: z.email().default('admin@badmin.dev'),
   SEED_ADMIN_PASSWORD: z.string().min(8).default('ChangeMe123!'),
   NODE_ENV: z
     .enum(['development', 'test', 'production'])

@@ -1,8 +1,8 @@
 import { HTTPException } from 'hono/http-exception'
-import { ZodError, type ZodTypeAny, type output } from 'zod'
+import { ZodError, type ZodType, type output } from 'zod'
 import { LocalizedHTTPException } from '@/lib/i18n'
 
-function parseValue<TSchema extends ZodTypeAny>(
+function parseValue<TSchema extends ZodType>(
   value: unknown,
   schema: TSchema,
   message: string,
@@ -20,7 +20,7 @@ function parseValue<TSchema extends ZodTypeAny>(
   }
 }
 
-export async function parseJson<TSchema extends ZodTypeAny>(
+export async function parseJson<TSchema extends ZodType>(
   request: Request,
   schema: TSchema,
 ): Promise<output<TSchema>> {
@@ -31,7 +31,7 @@ export async function parseJson<TSchema extends ZodTypeAny>(
   return parseValue(payload, schema, 'Invalid request payload')
 }
 
-export function parseQuery<TSchema extends ZodTypeAny>(
+export function parseQuery<TSchema extends ZodType>(
   query: unknown,
   schema: TSchema,
 ): output<TSchema> {

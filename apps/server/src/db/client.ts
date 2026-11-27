@@ -1,7 +1,7 @@
 import { mkdirSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
-import Database from 'better-sqlite3'
-import { drizzle } from 'drizzle-orm/better-sqlite3'
+import { Database } from 'bun:sqlite'
+import { drizzle } from 'drizzle-orm/bun-sqlite'
 import * as schema from './schema'
 
 function normalizePath(fileName: string) {
@@ -9,17 +9,21 @@ function normalizePath(fileName: string) {
 }
 
 export function createDatabaseClient(fileName: string) {
+  if (fileName === ':memory:') {
+    return new Database(fileName)
+  }
+
   const resolvedFile = resolve(normalizePath(fileName))
 
   mkdirSync(dirname(resolvedFile), { recursive: true })
 
-  const client = new Database(resolvedFile)
-  client.pragma('journal_mode = WAL')
+  const client = new Database(resolvedFile, { create: true })
+  client.run('PRAGMA journal_mode = WAL')
 
   return client
 }
 
-export function createDb(client: Database.Database) {
+export function createDb(client: Database) {
   return drizzle({ client, schema })
 }
 

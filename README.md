@@ -3,9 +3,9 @@
 `badmin` 是一个可直接开箱的前后端分离后台模板，目标不是演示概念，而是提供一套能继续演进的管理后台基座。
 
 - 前端：TanStack Start、shadcn/ui、UnoCSS
-- 后端：Hono、Drizzle ORM、SQLite、Zod
+- 后端：Bun、Hono、Drizzle ORM、SQLite（`bun:sqlite`）、Zod
 - 基础能力：登录鉴权、Session Cookie、RBAC、用户管理、角色管理、多主题切换、中英文 i18n
-- 测试：Vitest
+- 测试：`bun test`
 
 ## 特性
 
@@ -33,19 +33,19 @@
 
 ### Backend
 
+- Bun runtime
 - Hono
 - Drizzle ORM
-- better-sqlite3
+- `bun:sqlite`
 - Zod
 
 ### Tooling
 
-- Bun Workspaces
+- Bun Workspaces / `bun test`
 - Turbo
 - TypeScript
 - ESLint
 - Prettier
-- Vitest
 
 ## 项目结构
 
@@ -126,7 +126,7 @@ bun run dev
 
 # 代码质量
 bun run lint
-bun run typecheck
+bun run check
 bun run test
 bun run build
 
@@ -175,7 +175,7 @@ VITE_API_BASE_URL=http://localhost:4000
 
 仓库内置两套 GitHub Actions：
 
-- `CI`：在 `push main` 和 `pull_request` 时执行 `lint`、`typecheck`、`test`、`build`
+- `CI`：在 `push main` 和 `pull_request` 时执行 `lint`、`check`、`test`、`build`
 - `Release`：在推送 `v*` 标签时调用 `changelogithub` 自动生成 GitHub Release
 
 如果你使用标准语义化版本标签，例如：

@@ -1,19 +1,19 @@
 import { z } from 'zod'
 
 export const roleSchema = z.object({
-  id: z.string().uuid(),
+  id: z.uuid(),
   name: z.string(),
   slug: z.string(),
 })
 
 export const sessionUserSchema = z.object({
-  id: z.string().uuid(),
+  id: z.uuid(),
   name: z.string(),
-  email: z.string().email(),
+  email: z.email(),
   status: z.enum(['active', 'disabled']),
   roles: z.array(roleSchema),
   permissions: z.array(z.string()),
-  lastLoginAt: z.string().datetime().nullable(),
+  lastLoginAt: z.iso.datetime().nullable(),
 })
 
 export const authSessionSchema = z.object({
@@ -21,7 +21,7 @@ export const authSessionSchema = z.object({
 })
 
 export const loginInputSchema = z.object({
-  email: z.string().email(),
+  email: z.email(),
   password: z.string().min(8),
 })
 

@@ -1,8 +1,8 @@
-import * as React from "react"
 import { Slot } from "radix-ui"
 import { ChevronRightIcon, MoreHorizontalIcon } from "lucide-react"
 
 import { cn } from "@repo/ui/lib/utils"
+import type * as React from "react"
 
 function Breadcrumb({ className, ...props }: React.ComponentProps<"nav">) {
   return (

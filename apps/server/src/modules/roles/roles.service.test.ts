@@ -1,9 +1,9 @@
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'bun:test'
 import type { RoleDetail } from '@repo/contracts'
 import { createRoleService } from '@/modules/roles/roles.service'
 
 const systemRole: RoleDetail = {
-  id: '33333333-3333-3333-3333-333333333333',
+  id: '33333333-3333-4333-8333-333333333333',
   name: '超级管理员',
   slug: 'super-admin',
   description: 'system',

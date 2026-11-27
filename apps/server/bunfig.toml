@@ -1,0 +1,3 @@
+[test]
+preload = ["./src/test/setup-env.ts"]
+timeout = 60000
