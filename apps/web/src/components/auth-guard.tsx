@@ -1,5 +1,6 @@
 import { Navigate } from '@tanstack/react-router'
 import { Button } from '@repo/ui/components/button'
+import { Logo } from '@repo/ui/components/logo'
 import {
   Empty,
   EmptyContent,
@@ -21,7 +22,14 @@ export function AuthGuard(props: AuthGuardProps) {
   const { t } = useI18n()
 
   if (auth.status === 'loading') {
-    return null
+    return (
+      <div
+        aria-busy="true"
+        className="flex min-h-screen items-center justify-center"
+      >
+        <Logo className="h-7 w-auto text-muted-foreground" />
+      </div>
+    )
   }
 
   if (auth.status === 'error') {
