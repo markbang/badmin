@@ -6,6 +6,7 @@ import {
 } from '@tanstack/react-router'
 import { Toaster } from 'sonner'
 import '@unocss/reset/tailwind.css'
+import { AgentConfirmDialog } from '@/components/agent-confirm-dialog'
 import { AuthProvider } from '@/lib/auth'
 import { I18nProvider, LOCALE_SCRIPT } from '@/lib/i18n'
 import { ThemeProvider, THEME_SCRIPT, useTheme } from '@/lib/theme'
@@ -49,6 +50,7 @@ function AppProviders({ children }: { children: React.ReactNode }) {
         <AuthProvider>
           {children}
           <AppToaster />
+          <AgentConfirmDialog />
         </AuthProvider>
       </I18nProvider>
     </ThemeProvider>

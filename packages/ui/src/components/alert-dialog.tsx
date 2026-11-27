@@ -21,14 +21,17 @@ type WithClassName<T> = Omit<T, "className" | "children"> & {
   children?: React.ReactNode
 }
 
-function AlertDialogContent({
+function AlertDialogContent<TPayload = unknown>({
   className,
   ...props
-}: WithClassName<React.ComponentProps<typeof AlertDialogContentPrimitive>>) {
+}: Omit<
+  React.ComponentProps<typeof AlertDialogContentPrimitive<TPayload>>,
+  "className"
+> & { className?: string }) {
   return (
     <>
       <AlertDialogBackdrop className={backdropClassName} />
-      <AlertDialogContentPrimitive
+      <AlertDialogContentPrimitive<TPayload>
         className={cn(contentClassName, className)}
         {...props}
       />
