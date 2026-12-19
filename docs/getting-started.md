@@ -5,7 +5,7 @@ description: Run badmin locally, set up the database, and fix common startup pro
 
 ## Requirements
 
-- Bun `>= 1.4.5` (`apps/server` runs directly on Bun)
+- Bun `>= 1.5.0` (`apps/server` runs directly on Bun)
 - Node.js `>= 22.13` (used by the Vite and Next.js toolchains)
 - Linux, macOS, or WSL
 

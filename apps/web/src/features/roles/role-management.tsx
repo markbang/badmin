@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Plus } from 'lucide-react'
 import { toast } from 'sonner'
 import type {
@@ -84,7 +84,7 @@ export function RoleManagement() {
   queryRef.current = query
   rolesLengthRef.current = roles.length
 
-  async function load(nextQuery: RoleListQuery, signal?: AbortSignal) {
+  const load = useCallback(async (nextQuery: RoleListQuery, signal?: AbortSignal) => {
     const requestId = requestIdRef.current + 1
     requestIdRef.current = requestId
     setLoading(true)
@@ -116,7 +116,7 @@ export function RoleManagement() {
         setLoading(false)
       }
     }
-  }
+  }, [t])
 
   async function refreshAfterMutation(affected: number) {
     const nextQuery = getRoleRefreshQuery({
@@ -140,7 +140,7 @@ export function RoleManagement() {
     void load(debouncedQuery, controller.signal)
 
     return () => controller.abort()
-  }, [debouncedQuery, t])
+  }, [debouncedQuery, load])
 
   async function saveRole(payload: CreateRoleInput | UpdateRoleInput) {
     try {

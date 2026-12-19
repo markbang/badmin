@@ -12,6 +12,6 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["src", "components.json", "eslint.config.mjs"],
+  "include": ["src", "components.json"],
   "exclude": ["node_modules", "dist"]
 }

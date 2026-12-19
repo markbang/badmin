@@ -9,7 +9,6 @@ import type {
   RoleDetail,
   RoleListQuery,
   SessionUser,
-  UserBatchActionInput,
   UserListQuery,
   UpdateRoleInput,
   UpdateUserInput,

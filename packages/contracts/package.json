@@ -9,6 +9,9 @@
     "./admin": "./src/admin.ts",
     "./permissions": "./src/permissions.ts"
   },
+  "scripts": {
+    "lint": "bun lint"
+  },
   "dependencies": {
     "zod": "^4.6.7"
   }

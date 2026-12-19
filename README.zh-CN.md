@@ -61,7 +61,7 @@ gh repo create my-admin --template markbang/badmin --private --clone
 
 ## 快速开始
 
-需要 Bun `>= 1.4.5` 和 Node.js `>= 22.13`。
+需要 Bun `>= 1.5.0` 和 Node.js `>= 22.13`。
 
 ```bash
 # 1. 安装依赖

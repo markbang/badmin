@@ -1,3 +1,39 @@
 [install]
 linker = "isolated"
 publicHoistPattern = ["fumadocs-core"]
+
+[lint]
+maxWarnings = 0
+ignorePatterns = ["apps/docs/.source/", "apps/web/src/routeTree.gen.ts"]
+
+[lint.rules]
+no-shadow = "warn"
+"@typescript-eslint/naming-convention" = [
+  "error",
+  { selector = "typeParameter", format = ["PascalCase"], custom = { regex = "^(T|T[A-Z][A-Za-z]+)$", match = true } },
+]
+"@typescript-eslint/no-for-in-array" = "error"
+"@typescript-eslint/no-inferrable-types" = ["error", { ignoreParameters = true }]
+"@typescript-eslint/no-unnecessary-type-assertion" = "error"
+"@typescript-eslint/prefer-for-of" = "warn"
+"import/first" = "error"
+"import/newline-after-import" = "error"
+"import/no-commonjs" = "error"
+"unicorn/prefer-node-protocol" = "error"
+
+[[lint.overrides]]
+files = ["apps/docs/**", "apps/web/**", "packages/ui/**"]
+[lint.overrides.rules]
+"@typescript-eslint/method-signature-style" = ["error", "property"]
+"@typescript-eslint/no-unnecessary-condition" = "error"
+"@typescript-eslint/require-await" = "warn"
+"import/no-duplicates" = "error"
+
+[[lint.overrides]]
+files = ["packages/ui/**"]
+[lint.overrides.rules]
+sort-imports = ["error", { ignoreDeclarationSort = true }]
+"@typescript-eslint/array-type" = ["error", { default = "generic", readonly = "generic" }]
+"@typescript-eslint/consistent-type-imports" = "error"
+"import/consistent-type-specifier-style" = ["error", "prefer-top-level"]
+"import/order" = ["error", { groups = ["builtin", "external", "internal", "parent", "sibling", "index", "object", "type"] }]

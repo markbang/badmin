@@ -61,7 +61,7 @@ Then make it yours:
 
 ## Getting started
 
-Requires Bun `>= 1.4.5` and Node.js `>= 22.13`.
+Requires Bun `>= 1.5.0` and Node.js `>= 22.13`.
 
 ```bash
 # 1. Install dependencies

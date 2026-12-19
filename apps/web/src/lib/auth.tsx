@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useEffectEvent, useState, type ReactNode } from 'react'
 import type { LoginInput, SessionUser } from '@repo/contracts'
 import { toast } from 'sonner'
 import { ApiError, api } from '@/lib/api'
@@ -60,8 +60,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     toast.success(t('auth.logoutSuccess'))
   }
 
+  const loadInitialSession = useEffectEvent(refreshSession)
   useEffect(() => {
-    void refreshSession()
+    void loadInitialSession()
   }, [])
 
   return (

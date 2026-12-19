@@ -6,7 +6,7 @@
   "scripts": {
     "build": "fumadocs-mdx && next build",
     "dev": "next dev --port 3001",
-    "lint": "eslint . --max-warnings 0",
+    "lint": "bun lint",
     "start": "next start --port 3001",
     "check": "mkdir -p .next && find .next -mindepth 1 -delete && fumadocs-mdx && next typegen && tsc --noEmit -p tsconfig.typecheck.json",
     "postinstall": "fumadocs-mdx"
@@ -25,12 +25,10 @@
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.5",
-    "@tanstack/eslint-config": "^0.5.0",
     "@types/mdx": "^2.0.14",
     "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
-    "eslint": "^10.15.0",
     "postcss": "^8.5.33",
     "tailwindcss": "^4.3.5",
     "typescript": "~6.0.3"

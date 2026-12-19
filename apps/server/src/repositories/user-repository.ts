@@ -2,7 +2,7 @@ import type { UpdateUserInput, UserListQuery } from '@repo/contracts'
 import { and, count, desc, eq, like, or, sql } from 'drizzle-orm'
 import type { Db } from '@/db/client'
 import { users } from '@/db/schema'
-import type { AuthUserRecord, AuthUserRepository, UserRepository } from '@/domain/repositories'
+import type { AuthUserRepository, UserRepository } from '@/domain/repositories'
 import {
   buildPermissionMap,
   buildRoleMap,

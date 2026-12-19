@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Plus } from 'lucide-react'
 import { toast } from 'sonner'
 import type {
@@ -104,7 +104,7 @@ export function UserManagement() {
   queryRef.current = query
   usersLengthRef.current = users.length
 
-  async function loadUsers(nextQuery: UserListQuery, signal?: AbortSignal) {
+  const loadUsers = useCallback(async (nextQuery: UserListQuery, signal?: AbortSignal) => {
     const requestId = usersRequestIdRef.current + 1
     usersRequestIdRef.current = requestId
     setUsersLoading(true)
@@ -135,7 +135,7 @@ export function UserManagement() {
         setUsersLoading(false)
       }
     }
-  }
+  }, [t])
 
   async function refreshAfterMutation(affected: number) {
     const nextQuery = getUserRefreshQuery({
@@ -159,7 +159,7 @@ export function UserManagement() {
     void loadUsers(debouncedQuery, controller.signal)
 
     return () => controller.abort()
-  }, [debouncedQuery, t])
+  }, [debouncedQuery, loadUsers])
 
   useEffect(() => {
     const controller = new AbortController()
